@@ -1,7 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import sys
 from fractions import Fraction
-from typing import Literal
+from typing import Any, Literal, dataclass_transform
 
 # An exact number. A float is read as its shortest decimal form, so 0.1
 # means exactly 1/10 (lowering uses Fraction(repr(x))).
@@ -34,3 +34,19 @@ def _location(skip: int) -> CodeLocation:
 def _init_caller() -> CodeLocation:
     # Called by the dataclass __init__, so 2 frames up is the user's code.
     return _location(2)
+
+
+@dataclass_transform(kw_only_default=True, frozen_default=True)
+@dataclass(frozen=True, kw_only=True)
+class _ModelNode:
+    """Base of every model node. Subclasses become frozen, keyword-only dataclasses.
+
+    _at: where the user created the node. Set automatically; a constructor
+    function such as Number.of passes its own caller's location.
+    """
+
+    _at: CodeLocation = field(default_factory=_init_caller, compare=False, hash=False, repr=False)
+
+    def __init_subclass__(cls, **kwargs: Any):
+        super().__init_subclass__(**kwargs)
+        dataclass(frozen=True, kw_only=True)(cls)
