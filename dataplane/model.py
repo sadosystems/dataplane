@@ -62,3 +62,23 @@ class _ModelNode:
 
     def borked(self) -> bool:
         return bool(self._issues)
+
+# --- Type stuff ---
+
+# Scalars
+
+class Number(_ModelNode):
+    """A number. Every field is optional; lowering fills in the rest.
+
+    min, max, step: the value set, a grid from min to max.
+    bits:           the wire width.
+    signed:         None means derive it from min.
+    app_type:       the type in application code.
+    """
+
+    min: Option[Exact] = None
+    max: Option[Exact] = None
+    step: Option[Exact] = None
+    bits: Option[int] = None
+    signed: Option[bool] = None
+    app_type: Option[AppType] = None
