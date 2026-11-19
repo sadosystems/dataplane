@@ -17,7 +17,11 @@ class UnknownNumberName:
 class BadFloatSize:
     name: str
 
-type Issue = UnknownNumberName | BadFloatSize
+@dataclass(frozen=True)
+class MissingSize:
+    name: str
+
+type Issue = UnknownNumberName | BadFloatSize | MissingSize
 
 def describe(issue: Issue) -> str:
     match issue:
@@ -25,5 +29,7 @@ def describe(issue: Issue) -> str:
             return f"unknown number type name {name!r}; use uN, iN (N in 1..128), f32 or f64"
         case BadFloatSize(name):
             return f"number type name {name!r}: floats are f32 or f64"
+        case MissingSize(name):
+            return f"number type name {name!r}: {name[:1]} must be followed by a size, such as {name[:1]}8"
         case _:
             assert_never(issue)
