@@ -3,6 +3,10 @@ import sys
 from fractions import Fraction
 from typing import Any, Literal, dataclass_transform
 
+from dataplane.issues import (
+    Issue,
+)
+
 # An exact number. A float is read as its shortest decimal form, so 0.1
 # means exactly 1/10 (lowering uses Fraction(repr(x))).
 type Exact = int | float | str | Fraction
@@ -41,12 +45,20 @@ def _init_caller() -> CodeLocation:
 class _ModelNode:
     """Base of every model node. Subclasses become frozen, keyword-only dataclasses.
 
+    _issues: problems with this node, from construction or from analysis.
+    A node with issues is poisoned. The list is mutable, but it isn't part of
+    equality or the hash.
+
     _at: where the user created the node. Set automatically; a constructor
     function such as Number.of passes its own caller's location.
     """
 
+    _issues: list[Issue] = field(default_factory=list[Issue], compare=False, hash=False)
     _at: CodeLocation = field(default_factory=_init_caller, compare=False, hash=False, repr=False)
 
     def __init_subclass__(cls, **kwargs: Any):
         super().__init_subclass__(**kwargs)
         dataclass(frozen=True, kw_only=True)(cls)
+
+    def borked(self) -> bool:
+        return bool(self._issues)
