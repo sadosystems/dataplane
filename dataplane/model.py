@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+import sys
 from fractions import Fraction
 from typing import Literal
 
@@ -12,3 +14,23 @@ type AppType = Literal[
     "i8", "i16", "i32", "i64", "i128",
     "f32", "f64",
 ]
+
+# --- Model nodes ---
+
+@dataclass(frozen=True)
+class CodeLocation:
+    """Where the user created a model node."""
+
+    file: str
+    line: int
+
+
+def _location(skip: int) -> CodeLocation:
+    """The location `skip` frames above the function that calls this one."""
+    f = sys._getframe(skip + 1) # pyright: ignore[reportPrivateUsage]
+    return CodeLocation(f.f_code.co_filename, f.f_lineno)
+
+
+def _init_caller() -> CodeLocation:
+    # Called by the dataclass __init__, so 2 frames up is the user's code.
+    return _location(2)
