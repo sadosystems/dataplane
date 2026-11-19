@@ -1,0 +1,11 @@
+[project]
+name = "dataplane"
+version = "0.0.0"
+description = ""
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
