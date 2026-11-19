@@ -4,7 +4,7 @@ from fractions import Fraction
 from typing import Any, Literal, dataclass_transform
 
 from dataplane.issues import (
-    Issue,
+    Issue, UnknownNumberName,
 )
 
 # An exact number. A float is read as its shortest decimal form, so 0.1
@@ -82,3 +82,23 @@ class Number(_ModelNode):
     bits: Option[int] = None
     signed: Option[bool] = None
     app_type: Option[AppType] = None
+
+    @classmethod
+    def of(cls, name: str) -> "Number":
+        """
+        Construct a Number from a type name.
+            uN, iN (N in 1..128), f32 or f64.
+        """
+        at = _location(1)
+        first_letter, digits = name[:1], name[1:]
+        issue: Issue
+
+        match first_letter:
+            case "f" if name in ("f32", "f64"):
+                return cls(app_type=name, _at=at)
+            case "u" | "i" if digits.isdigit() and 1 <= int(digits) <= 128:
+                return cls(bits=int(digits), signed=first_letter == "i", _at=at)
+            case _:
+                issue = UnknownNumberName(name)
+
+        return cls(_issues=[issue], _at=at)
