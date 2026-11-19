@@ -13,11 +13,17 @@ from typing import assert_never
 class UnknownNumberName:
     name: str
 
-type Issue = UnknownNumberName
+@dataclass(frozen=True)
+class BadFloatSize:
+    name: str
+
+type Issue = UnknownNumberName | BadFloatSize
 
 def describe(issue: Issue) -> str:
     match issue:
         case UnknownNumberName(name):
             return f"unknown number type name {name!r}; use uN, iN (N in 1..128), f32 or f64"
+        case BadFloatSize(name):
+            return f"number type name {name!r}: floats are f32 or f64"
         case _:
             assert_never(issue)
