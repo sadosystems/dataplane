@@ -91,24 +91,19 @@ def packages_in(module_name: str) -> list[Package]:
     return list(_PACKAGES.get(module_name, []))
 
 
-def collect_types(package: Package) -> dict[str, _ModelNode]:
+def collect_types(package: Package) -> dict[str, _Type]:
     module = sys.modules[package._module] # pyright: ignore[reportPrivateUsage]
-    return {
-        name: value
-        for name, value in vars(module).items()
-        if isinstance(value, _ModelNode) and not isinstance(value, Package)
-    }
+    return {name: value for name, value in vars(module).items() if isinstance(value, _Type)}
 
-# --- Network stuff ---
-
-class DataUnit(_ModelNode):
-    ...
 
 # --- Type stuff ---
 
+class _Type(_ModelNode):
+    """dummy"""
+
 # Scalars
 
-class Number(_ModelNode):
+class Number(_Type):
     """A number.
     All fields are optional, if you dont set one it will be infered.
 
@@ -177,32 +172,32 @@ class Number(_ModelNode):
         return cls(_issues=[issue], _at=at)
 
 
-class Bool(_ModelNode):
+class Bool(_Type):
     """True or False. 1 bit on the wire."""
 
-# class Enum(_ModelNode):
+# class Enum(_Type):
 #     ...
 
-# class Bytes(_ModelNode):
+# class Bytes(_Type):
 #     ...
 
 # Fixed Collections
 
-# class Struct(_ModelNode):
+# class Struct(_Type):
 #     ...
 
-# class TaggedUnion(_ModelNode):
+# class TaggedUnion(_Type):
 #     ...
 
-# class Array(_ModelNode):
+# class Array(_Type):
 #     ...
 
 # Dynamic Collections
 
-# class List(_ModelNode):
+# class List(_Type):
 #     ...
 
-# class Map(_ModelNode):
+# class Map(_Type):
 #     ...
 
 # Well Known Types
@@ -217,3 +212,10 @@ class Bool(_ModelNode):
 
 # TimeStamp
 
+type DataPlaneType = Number | Bool
+
+# --- Network stuff ---
+
+class ProtocolDataUnit(_ModelNode):
+    
+    ...
