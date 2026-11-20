@@ -5,17 +5,15 @@ from typing import Any, ClassVar, dataclass_transform
 @dataclass_transform(frozen_default=True)
 @dataclass(frozen=True)
 class Issue:
-    """Base of every issue. Subclasses become frozen dataclasses.
-
-    message: a str.format template, filled in from the issue's fields.
-    """
-
     message: ClassVar[str]
 
     def __init_subclass__(cls, **kwargs: Any):
         super().__init_subclass__(**kwargs)
         if "message" not in cls.__dict__:
-            raise TypeError(f"issue {cls.__name__} has no message")
+            raise TypeError(
+                f"issue {cls.__name__} has no 'message' field."
+                "Subclasses of `Issue` need a field of type `str` named message"
+            )
         dataclass(frozen=True)(cls)
 
     def describe(self) -> str:

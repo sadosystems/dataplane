@@ -14,7 +14,8 @@ from dataplane.issues import (
 
 # An exact number. A float is read as its shortest decimal form, so 0.1
 # means exactly 1/10 (lowering uses Fraction(repr(x))).
-type Exact = int | float | str | Fraction
+# inf and nan are illegal.
+type Exact = int | float | Fraction
 
 type Option[T] = T | None
 
@@ -76,17 +77,6 @@ def _init_caller_module() -> str:
 
 
 class Package(_ModelNode):
-    """Every model node in the module that creates the Package, by variable name.
-
-    The package's name is `name`. Assigning the Package to a variable is
-    optional, and the variable's name doesn't matter: the Package registers
-    itself when it's created, and packages_in finds it.
-
-    Imported nodes are included, so Python's import system shares types
-    between packages. The types are collected by collect_types, after the
-    module has finished loading, so the Package can be anywhere in the file.
-    """
-
     name: str
     _module: str = field(default_factory=_init_caller_module, compare=False, hash=False, repr=False)
 
@@ -94,17 +84,14 @@ class Package(_ModelNode):
         _PACKAGES.setdefault(self._module, []).append(self)
 
 
-# Every Package created, by the name of the module that created it.
 _PACKAGES: dict[str, list[Package]] = {}
 
 
 def packages_in(module_name: str) -> list[Package]:
-    """The packages created in a module, in the order they were created."""
     return list(_PACKAGES.get(module_name, []))
 
 
 def collect_types(package: Package) -> dict[str, _ModelNode]:
-    """The package's types: every model node in its module, except packages."""
     module = sys.modules[package._module] # pyright: ignore[reportPrivateUsage]
     return {
         name: value
@@ -122,12 +109,36 @@ class DataUnit(_ModelNode):
 # Scalars
 
 class Number(_ModelNode):
-    """A number. Every field is optional; lowering fills in the rest.
+    """A number.
+    All fields are optional, if you dont set one it will be infered.
 
-    min, max, step: the value set, a grid from min to max.
-    bits:           the wire width.
-    signed:         None means derive it from min.
-    app_type:       the type in application code.
+    `min`: The lowest possible scaled value
+    If None: 
+        min of app_type
+    Cannot be less than min of app_type
+    Must be expressible in app_type
+    
+    `max`: The highest possible scaled value
+    If None:
+        max of app_type
+    Cannot be more than max of app_type
+    Must be expressible in app_type
+
+    `step`: aka resolution
+    If None and app_type is not float: 1
+    else: None (full width floats, unless a step is specified)
+    Can not be more than (max - min)
+    Must be expressible in app_type
+
+    `bits`: The wire width.
+    If None: min/max/step, then app_type, fallback to 8 
+    Can be less than app_type.
+    Can be more than the app type, but this results in padding.
+    Cannot be less than the ceil(log2(cardinality)).
+
+    `signed`: priority: app_type, min
+
+    `app_type`:       the type in application code.
     """
 
     min: Option[Exact] = None

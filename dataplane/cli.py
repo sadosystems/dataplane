@@ -1,8 +1,15 @@
-"""The dataplane command line.
-
-    dataplane gen ships.py          the only Package in ships.py
-    dataplane gen ships.py:ships    the Package with name="ships"
 """
+dataplane cli
+Right now, the only command is gen.
+
+Select the package you want to generate code for like:
+    dataplane gen my_package.py
+    dataplane gen my_packages.py:package_a
+
+use file.py:package_name if the file has more than one package
+"""
+
+
 # TODO: deslopify this 
 import argparse
 import importlib.util
@@ -14,19 +21,18 @@ from dataplane.codegen import gen
 from dataplane.model import Package, collect_types, packages_in
 
 
-def load(path: Path) -> ModuleType:
-    """Import a model file by path, under its file name."""
+def _load(path: Path) -> ModuleType:
     spec = importlib.util.spec_from_file_location(path.stem, path)
     if spec is None or spec.loader is None:
-        sys.exit(f"dataplane: can't import {path}")
+        sys.exit(f"dataplane: can't load {path}")
     module = importlib.util.module_from_spec(spec)
-    sys.modules[path.stem] = module          # collect_types finds the module here
-    sys.path.insert(0, str(path.parent))     # so the file can import files next to it
+    sys.modules[path.stem] = module
+    sys.path.insert(0, str(path.parent))
     spec.loader.exec_module(module)
     return module
 
 
-def find_package(module: ModuleType, name: str | None) -> Package:
+def _find_package(module: ModuleType, name: str | None) -> Package:
     packages = packages_in(module.__name__)
     if name is not None:
         packages = [p for p in packages if p.name == name]
@@ -38,7 +44,7 @@ def find_package(module: ModuleType, name: str | None) -> Package:
     return packages[0]
 
 
-def report_issues(package: Package) -> int:
+def _report_issues(package: Package) -> int:
     count = 0
     for name, node in collect_types(package).items():
         for issue in node._issues:  # pyright: ignore[reportPrivateUsage]
@@ -48,15 +54,15 @@ def report_issues(package: Package) -> int:
     return count
 
 
-def cmd_gen(target: str) -> None:
+def _cmd_gen(target: str) -> None:
     file, name = target, None
     if not target.endswith(".py") and ":" in target:
         file, _, name = target.rpartition(":")
     path = Path(file).resolve()
     if not path.is_file():
         sys.exit(f"dataplane: no file {file}")
-    package = find_package(load(path), name)
-    if report_issues(package):
+    package = _find_package(_load(path), name)
+    if _report_issues(package):
         sys.exit(1)
     sys.stdout.write(gen(package))
 
@@ -67,11 +73,7 @@ def main(argv: list[str] | None = None) -> None:
     gen_parser = commands.add_parser("gen", help="check a package and generate code")
     gen_parser.add_argument("target", help="FILE.py, or FILE.py:NAME to choose a Package")
     args = parser.parse_args(argv)
-    match args.command:
-        case "gen":
-            cmd_gen(args.target)
-        case _:
-            parser.error(f"unknown command {args.command}")
+    _cmd_gen(args.target)
 
 
 if __name__ == "__main__":
