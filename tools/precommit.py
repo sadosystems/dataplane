@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 checks = [
-    ["-m", "ruff", "check"],
+    ["-m", "ruff", "check", "--fix", "--exit-non-zero-on-fix"],
     ["-m", "pyright"],
     ["tools/render_tutorial_markdown.py", "--check-stale"],
     ["-m", "pytest", "-q"],
