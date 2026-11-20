@@ -1,9 +1,3 @@
-"""Authoring issues.
-
-Nothing raises while the model is built. A problem is attached to its model
-node as a typed issue, and analysis collects them all before code gen.
-"""
-
 from dataclasses import dataclass, fields
 from typing import Any, ClassVar, dataclass_transform
 
