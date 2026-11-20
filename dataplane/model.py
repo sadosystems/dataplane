@@ -91,6 +91,11 @@ def collect_types(package: Package) -> dict[str, _ModelNode]:
         if isinstance(value, _ModelNode) and not isinstance(value, Package)
     }
 
+# --- Network stuff ---
+
+class DataUnit(_ModelNode):
+    ...
+
 # --- Type stuff ---
 
 # Scalars
