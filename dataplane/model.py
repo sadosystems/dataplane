@@ -63,6 +63,24 @@ class _ModelNode:
     def borked(self) -> bool:
         return bool(self._issues)
 
+# --- Packages ---
+
+def _init_caller_module() -> str:
+    # Called by the dataclass __init__, so 2 frames up is the user's module.
+    return sys._getframe(2).f_globals["__name__"] # pyright: ignore[reportPrivateUsage]
+
+
+class Package(_ModelNode):
+    """Every model node in the module that creates the Package, by variable name.
+
+    Imported nodes are included, so Python's import system shares types
+    between packages. The types are collected by collect_types, after the
+    module has finished loading, so the Package can be anywhere in the file.
+    """
+
+    name: str
+    _module: str = field(default_factory=_init_caller_module, compare=False, hash=False, repr=False)
+
 # --- Type stuff ---
 
 # Scalars
