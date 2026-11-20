@@ -14,3 +14,7 @@ build-backend = "hatchling.build"
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.pytest]
+python_files = ["test_*.py", "docs/*.py"]
+addopts = ["--import-mode=importlib"]
