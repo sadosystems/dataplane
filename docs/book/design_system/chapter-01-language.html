@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language · Schema</title>
+<link rel="stylesheet" href="contents-assets/style.css">
+<link rel="stylesheet" href="contents-assets/fonts.css">
+<link rel="stylesheet" href="contents-assets/body-font.css">
+<link rel="stylesheet" href="contents-assets/code-samples.css">
+<script defer src="contents-assets/commands.js"></script>
+<script defer src="contents-assets/jquery-3.4.1.min.js"></script>
+<script defer src="contents-assets/script.js"></script>
+</head>
+<body id="top">
+<nav class="wide" aria-label="Chapter sections"><a href="contents.html"><img src="contents-assets/logotype.png" alt="Table of contents"></a><div class="contents"><h3><a href="#top">Language<small>1</small></a></h3>
+<ul>
+  <li><a href="#files"><small>1.1</small>Files and names</a></li>
+  <li><a href="#types"><small>1.2</small>Field types</a></li>
+  <li><a href="#constants"><small>1.3</small>Constants and defaults</a></li>
+  <li><a href="#choices"><small>1.4</small>Enums and flags</a></li>
+  <li><a href="#arrays"><small>1.5</small>Records and arrays</a></li>
+  <li><a href="#branches"><small>1.6</small>Conditional fields</a></li>
+  <li><a href="#unions"><small>1.7</small>Unions</a></li>
+  <li><a href="#tables"><small>1.8</small>Tables and evolution</a></li>
+  <li class="divider"></li>
+  <li class="end-part"><a href="#record-design">Design note</a></li>
+  <li class="end-part"><a href="#try-it">Try it</a></li>
+</ul>
+<div class="prev-next"><a href="contents.html">↑&nbsp;Contents</a></div></div></nav>
+<nav class="narrow" aria-label="Book navigation"><a href="contents.html"><img src="contents-assets/logotype.png" alt="Table of contents"></a><a href="contents.html" class="prev" aria-label="Table of contents">←</a></nav>
+<div class="page">
+<div class="nav-wrapper"><nav class="floating" aria-label="Chapter sections"><a href="contents.html"><img src="contents-assets/logotype.png" alt="Table of contents"></a><div class="expandable"><h3><a href="#top">Language<small>1</small></a></h3>
+<ul>
+  <li><a href="#files"><small>1.1</small>Files and names</a></li>
+  <li><a href="#types"><small>1.2</small>Field types</a></li>
+  <li><a href="#constants"><small>1.3</small>Constants and defaults</a></li>
+  <li><a href="#choices"><small>1.4</small>Enums and flags</a></li>
+  <li><a href="#arrays"><small>1.5</small>Records and arrays</a></li>
+  <li><a href="#branches"><small>1.6</small>Conditional fields</a></li>
+  <li><a href="#unions"><small>1.7</small>Unions</a></li>
+  <li><a href="#tables"><small>1.8</small>Tables and evolution</a></li>
+  <li class="divider"></li>
+  <li class="end-part"><a href="#record-design">Design note</a></li>
+  <li class="end-part"><a href="#try-it">Try it</a></li>
+</ul>
+<div class="prev-next"><a href="contents.html">↑&nbsp;Contents</a></div></div><a id="expand-nav" href="#expand-nav" aria-label="Chapter sections">≡</a></nav></div>
+<article class="chapter">
+<div class="number">1</div>
+<h1>Language</h1>
+<p><span name="chapter-route" title="Fern Variable">Schema</span> <code title="JetBrains Mono" aria-hidden="true">Schema</code> describes typed data. Imagine a drawing app: a pen sends a stroke across the network, and the app saves a drawing for later. The stroke fits a packet <code>type</code>: both ends know the field order. The saved drawing fits a <a href="#tables"><code>table</code></a>: an older reader can skip a field it does not recognize.</p>
+<aside name="chapter-route" aria-label="Chapter guide"><p><strong>Follow the drawing.</strong> Start with a stroke below, choose its <a href="#types">field types</a>, then <a href="#tables">save the drawing</a>. Already know the syntax? <a href="#try-it">Try the two questions.</a></p></aside>
+<p>Start with the stroke. It needs a color and a path. Pressure is different: some pens never report it.</p>
+<figure class="code-example"><pre><code><span>package sketch</span>
+<span></span>
+<span>const MaxPoints = 64</span>
+<span></span>
+<span>enum Ink { Black, Red, Blue }</span>
+<span></span>
+<span>type PenPoint</span>
+<span>{</span>
+<span>    x int16</span>
+<span>    y int16</span>
+<span>}</span>
+<span></span>
+<span>type Stroke</span>
+<span>{</span>
+<span>    ink    Ink = Black</span>
+<span>    points [1..MaxPoints]PenPoint</span>
+<span></span>
+<span>    has_pressure bool</span>
+<span>    if has_pressure</span>
+<span>    {</span>
+<span>        pressure uint8 | max = 100</span>
+<span>    }</span>
+<span>}</span></code></pre><figcaption><strong>Stroke packet.</strong> Lines 15–16 give every stroke an ink and a path. Lines 18–22 add pressure only when the pen reports it.</figcaption></figure>
+<p>Read a field from left to right: <strong>name, type, then default or constraints.</strong> Three lines in the listing show how:</p>
+<ul>
+<li><code>ink Ink = Black</code> declares a field named <code>ink</code> with type <code>Ink</code>. The equals sign supplies its initial value. It does not mean that every stroke must be black.</li>
+<li><code>[1..MaxPoints]PenPoint</code> is an array of one to 64 points, not an array of exactly 64. The array carries its own count; you do not declare a separate length field.</li>
+<li><code>if has_pressure</code> changes which fields the packet contains. When the Boolean is false, there is no <code>pressure</code> value to read. When it is true, the value is present and may be zero. The <code>| max = 100</code> qualifier bounds that value; it does not control its presence.</li>
+</ul>
+<h2><a id="files" href="#files"><small>1.1</small>Files and names</a></h2>
+<p>A file starts with a <span name="package-unit"><code>package</code> declaration</span>. Files compiled together form one unit and name the same package. A top-level declaration can refer to one in another file of the unit without an import. Declaration order is not significant; the order of the fields <em>inside</em> a packet type is.</p>
+<aside name="package-unit" aria-label="Working across files"><p><strong>Across files.</strong> Move <code>PenPoint</code> to a second file that starts with <code>package sketch</code>. Compile both files together and <code>Stroke</code> can still use the name without an import.</p></aside>
+<p>From the repository root, build the compiler and check the example schemas:</p>
+<div class="command-list" id="check-examples">
+  <div class="command"><span class="cmd-text">make</span></div>
+  <div class="command"><span class="cmd-text">bin/schema check examples</span></div>
+</div>
+<p>Identifiers use letters, digits, and underscores, and do not start with a digit. The convention is <code>PenPoint</code> for a type and <code>has_pressure</code> for a field. Names at file scope share a namespace: you cannot also declare a constant named <code>PenPoint</code>.</p>
+<p>Put one field or declaration on each line. Braces enclose bodies; semicolons are not needed. Use <code>//</code> for a line comment and <code>/* … */</code> for a block comment. Place <code>///</code> on a line directly above a declaration, field, or variant to document it:</p>
+<figure class="code-example"><pre><code><span>/// Location of the pen relative to the canvas.</span>
+<span>type Cursor</span>
+<span>{</span>
+<span>    location PenPoint</span>
+<span>}</span></code></pre></figure>
+<h2><a id="types" href="#types"><small>1.2</small>Field types</a></h2>
+<p>The following types are built in. An integer width is part of its type; a range is an additional constraint on its values. For example, a <code>uint8</code> normally admits 0 through 255, but the pressure field above admits only 0 through 100.</p>
+<table aria-label="Built-in field types"><thead><tr><th scope="col">Spelling</th><th scope="col">Meaning</th></tr></thead><tbody>
+<tr><td><code>bool</code></td><td>Either <code>true</code> or <code>false</code>.</td></tr>
+<tr><td><code>int16</code>, <code>uint16</code></td><td>Signed and unsigned integers. Both families have 8-, 16-, 32-, and 64-bit widths.</td></tr>
+<tr><td><code>bits(5)</code></td><td>An unsigned value that takes exactly five bits. The width can be 1 through 64.</td></tr>
+<tr><td><code>float32</code>, <code>float64</code></td><td>Finite floating-point values. A packet can also carry a <code>float32</code> in steps specified by a range and resolution.</td></tr>
+<tr><td><code>fixed(I, F)</code>, <code>ufixed(I, F)</code></td><td>Signed and unsigned fixed point. <code>F</code> is the number of fractional bits; the total width is 8, 16, 32, 64, or 128 bits.</td></tr>
+<tr><td><code>uint128</code>, <code>int128</code></td><td>A full-width unsigned integer, or a signed integer with an explicit range.</td></tr>
+<tr><td><code>string(N)</code>, <code>bytes(N)</code></td><td>Up to <code>N</code> bytes of UTF-8 text or arbitrary bytes. A text bound counts bytes, not characters.</td></tr>
+</tbody></table>
+<figure class="code-example"><pre><code><span>type BrushTip</span>
+<span>{</span>
+<span>    tilt     float32 | min = -90, max = 90, resolution = 0.5</span>
+<span>    diameter ufixed(8, 8) | min = 0, max = 100</span>
+<span>    label    string(32)</span>
+<span>}</span></code></pre><figcaption><strong>Brush precision.</strong> Compare the step on <code>tilt</code> with the fractional bits in <code>diameter</code>.</figcaption></figure>
+<p>These are two different ways to express precision. The packet rounds <code>tilt</code> to a step between the bounds. The <em>type</em> of <code>diameter</code> already has a step of 1/256; a diameter of 1.5 fits exactly. For fixed point, give <code>min</code> and <code>max</code> in whole units, not in scaled integers.</p>
+<h2><a id="constants" href="#constants"><small>1.3</small>Constants and defaults</a></h2>
+<p>A constant gives a number a name. Expressions can use other constants, parentheses, unary minus, and the usual arithmetic operators. Integer division truncates toward zero; <code>%</code> gives the remainder for integers. A name can refer to a constant declared later, but a cycle cannot yield a value.</p>
+<figure class="code-example"><pre><code><span>const PointsPerBatch = MaxPoints * 4</span>
+<span>const FrameRate float64 = 59.94</span>
+<span></span>
+<span>type BrushSettings</span>
+<span>{</span>
+<span>    width_px uint16 = 4 | min = 1, max = 512</span>
+<span>    opacity  uint8 = 100 | max = 100</span>
+<span>}</span></code></pre></figure>
+<p>The default comes before the pipe; the bounds come after it. Here <code>width_px</code> needs a default because its range excludes zero, the usual initial value for an integer. In contrast, <code>opacity</code> could omit its default and still be valid. It starts at 100 because that is the declared preference, not because the upper bound is 100.</p>
+<p>After the pipe, a bare name is a tag; a key with <code>=</code> has a value. A tag such as <code>screen_space</code> can mark several declarations without changing their values. Keys such as <code>min</code>, <code>max</code>, and <code>resolution</code> have defined meanings. Put tags first if you use both on one line.</p>
+<h2><a id="choices" href="#choices"><small>1.4</small>Enums and flags</a></h2>
+<p>An <code>enum</code> names alternatives. An <code>Ink</code> field holds one value: <code>None</code>, <code>Black</code>, <code>Red</code>, or <code>Blue</code>. You declare only the last three. Every enum has an implicit <code>None</code> at zero; declared variants receive consecutive values starting at one. <code>Ink.Max</code> is therefore three.</p>
+<p>Use <span name="guides-count"><code>flags</code></span> when the options are independent. A view can display a grid, rulers, both, or neither. An enum would need a separate name for each combination. A flags declaration needs only a name for each option:</p>
+<figure class="code-example"><pre><code><span>flags Guides { Grid, Rulers, Snap }</span>
+<span></span>
+<span>type ViewSettings</span>
+<span>{</span>
+<span>    guides Guides = { Grid, Rulers }</span>
+<span>}</span></code></pre></figure>
+<p>Each name gets one bit: <code>Grid</code> is 1, <code>Rulers</code> is 2, and <code>Snap</code> is 4. The default <code>{ Grid, Rulers }</code> sets two bits; the empty set, <code>{}</code>, sets none.</p>
+<aside name="guides-count" aria-label="Counting flags"><p><strong>Count names, not selections.</strong> <code>Guides.Count</code> is three even when the set is empty. A flags declaration can name up to 64 bits.</p></aside>
+<h2><a id="arrays" href="#arrays"><small>1.5</small>Records and arrays</a></h2>
+<p>A <code>type</code> groups named fields into a record. Use the record name as a field type to include the whole record by value. For repeated values, put the count before the element type:</p>
+<figure class="code-example"><pre><code><span>type Swatch</span>
+<span>{</span>
+<span>    rgb       [3]uint8</span>
+<span>    favorites [..8]Ink</span>
+<span>    samples   [1..MaxPoints]PenPoint</span>
+<span>}</span></code></pre></figure>
+<table aria-label="Array lengths in the swatch example">
+<thead><tr><th scope="col">Field</th><th scope="col">Allowed count</th><th scope="col">Initial count</th></tr></thead>
+<tbody>
+<tr><td><code>rgb</code></td><td>Exactly 3</td><td>3</td></tr>
+<tr><td><code>favorites</code></td><td>0 to 8</td><td>0</td></tr>
+<tr><td><code>samples</code></td><td>1 to <code>MaxPoints</code></td><td>1</td></tr>
+</tbody></table>
+<p>Choose <code>[3]uint8</code> rather than <code>bytes(3)</code> when two bytes would be one too few. The other two arrays carry their own counts.</p>
+<p>To describe rows of cells, make the row a named type that contains an array, then declare an array of rows. A packet type cannot contain itself by value: there would be no finite size for one instance.</p>
+<h2><a id="branches" href="#branches"><small>1.6</small>Conditional fields</a></h2>
+<p>An <code>if</code> selects a group of fields using a Boolean already in the record. It does not add another selection bit. An optional <code>else</code> supplies the fields for the other case:</p>
+<figure class="code-example"><pre><code><span>type PenInput</span>
+<span>{</span>
+<span>    touching bool</span>
+<span>    if touching</span>
+<span>    {</span>
+<span>        force uint8</span>
+<span>    }</span>
+<span>    else</span>
+<span>    {</span>
+<span>        hover_height uint16</span>
+<span>    }</span>
+<span>}</span></code></pre></figure>
+<p>The condition names a Boolean field, optionally preceded by <code>!</code>. The Boolean must have appeared on every path to that point. A field declared inside one branch cannot control the other branch. Give fields on opposite sides different names: they still belong to the same record.</p>
+<h3><a id="layout" href="#layout">Fields without values</a></h3>
+<p>Some packet items describe layout instead of values. <code>const(3, 4)</code> puts the constant three in four bits; unlike a top-level constant, it takes actual space in every packet. <code>reserved(4)</code> leaves four zero bits. <code>align</code> adds enough zero bits to reach the next byte boundary and adds none if the position is already aligned.</p>
+<h2><a id="unions" href="#unions"><small>1.7</small>Unions</a></h2>
+<p>An enum can say which action took place. Use a union when the action also determines what data comes with it:</p>
+<figure class="code-example"><pre><code><span>union CanvasAction</span>
+<span>{</span>
+<span>    draw  Stroke</span>
+<span>    erase PenPoint</span>
+<span>    clear_canvas</span>
+<span>}</span>
+<span></span>
+<span>type Edit</span>
+<span>{</span>
+<span>    action CanvasAction</span>
+<span>}</span></code></pre></figure>
+<p>A value of <code>CanvasAction</code> selects one arm. The <code>draw</code> arm carries a stroke; the <code>erase</code> arm carries a point; <code>clear_canvas</code> carries no additional data. That last case differs from the initial <code>None</code>: clearing the canvas is an instruction, and selecting no action is not.</p>
+<p>A union is a named declaration that you can reuse in several records. A packet union carries its selection and only the selected payload. Compare this with <a href="#branches">conditional fields</a>: use <code>if</code> when a Boolean you already need controls a field. Use a union when the alternatives themselves are the value you want to pass around.</p>
+<h2><a id="tables" href="#tables"><small>1.8</small>Tables and evolution</a></h2>
+<p>A packet <code>type</code> assumes both ends know the same layout. A plain <code>table</code> lets a saved record acquire fields over time. Its fields have identities derived from their names rather than their positions. An older reader can skip a new field; a newer reader gets the default for an ordinary field that was not in the old record.</p>
+<figure class="code-example"><pre><code><span>fixed table BrushPreset</span>
+<span>{</span>
+<span>    width_px uint16 = 4</span>
+<span>    ink      Ink = Black</span>
+<span>}</span>
+<span></span>
+<span>table Layer</span>
+<span>{</span>
+<span>    title    string(64)</span>
+<span>    previous *Layer</span>
+<span>}</span>
+<span></span>
+<span>table Drawing</span>
+<span>{</span>
+<span>    presets    []BrushPreset</span>
+<span>    brush_ids  map[string(24)]uint32</span>
+<span>    grid_size  ?uint16</span>
+<span>    top_layer  *Layer</span>
+<span>    created_at timestamp</span>
+<span>}</span></code></pre></figure>
+<section class="design-note" aria-labelledby="record-design">
+<h2><a id="record-design" href="#record-design">Design note: what can change?</a></h2>
+<p>A brush preset can grow by appending fields to its <code>fixed table</code>. The order and widths of its existing fields must stay the same. A drawing makes a different promise: its list of presets can grow as the artist works. Use a plain <code>table</code> for data whose size is not fixed by the schema.</p>
+</section>
+<p>Read the fields of the saved drawing by what they let the reader do:</p>
+<ul>
+<li><strong>Lists and maps.</strong> <code>[]BrushPreset</code> is a list with no declared maximum. <code>map[string(24)]uint32</code> finds a brush ID by name rather than by list position. To give each declared enum variant its own slot, use an enum-keyed array such as <code>[Ink]uint16</code> in a table; there is no slot for <code>None</code>.</li>
+<li><strong>Presence.</strong> <code>?uint16</code> distinguishes an absent grid size from a present size of zero. Giving an ordinary field a default cannot make that distinction. On a table field, the <code>required</code> tag instead says the field must be supplied.</li>
+<li><strong>References.</strong> <code>*Layer</code> can refer to a layer or to nothing. Several references can point to the same layer. The <code>previous</code> field therefore permits a chain without putting an entire layer inside itself.</li>
+<li><strong>Time.</strong> <code>timestamp</code> is a table field for a signed count of nanoseconds since the Unix epoch. Zero means the epoch, not an absent time.</li>
+</ul>
+<p>Since names identify fields in a variable table, a rename differs from an edit to a comment. If <code>title</code> becomes <code>caption</code>, the declaration <code>caption string(64) | was = "title"</code> states that it is the same field. Without that information, a reader has no reason to treat the two names as one.</p>
+<section class="challenges" aria-labelledby="try-it">
+<h2><a id="try-it" href="#try-it">Try it: read a stroke</a></h2>
+<ol>
+<li><p>A pen reports pressure zero. Which two fields distinguish that stroke from one made by a pen with no pressure sensor?</p></li>
+<li><p>A stroke has 65 points. Which declaration would you change to accept it without changing the coordinate type?</p></li>
+</ol>
+<details><summary>Check your answers</summary>
+<p>Set <code>has_pressure</code> to true and <code>pressure</code> to zero. With no sensor, set the Boolean to false and omit the pressure field.</p>
+<p>Raise <code>MaxPoints</code> to at least 65. It bounds the array length, not the coordinates in <code>PenPoint</code>.</p>
+</details>
+</section>
+<footer>
+<a class="next" rel="next" href="chapter.html">Next chapter: A Map of the Torritery →</a>
+<a href="contents.html">↑ Table of contents</a>
+</footer>
+</article></div>
+</body></html>

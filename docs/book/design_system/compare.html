@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contents layout comparison</title>
+<style>
+  :root { --split: 50%; }
+  body { margin: 0; font: 14px system-ui, sans-serif; }
+  main { position: fixed; inset: 0; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: white; }
+  #reference { position: absolute; inset: 0; background: white; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  :root[data-view="reference"] #reference { clip-path: none; }
+  :root[data-view="reference"] #local, :root[data-view="local"] #reference { visibility: hidden; }
+  main::after { content: ''; position: absolute; inset: 0 auto 0 var(--split); border-left: 1px solid #e85a26; pointer-events: none; }
+  form { position: fixed; bottom: .75rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .75rem; padding: .5rem .75rem; background: white; color: #222; border: 1px solid #888; border-radius: .4rem; white-space: nowrap; }
+  input { width: min(30vw, 15rem); }
+</style>
+</head>
+<body>
+<main aria-label="Reference on the left, local page on the right">
+  <iframe id="local" src="contents.html" title="Local contents page"></iframe>
+  <div id="reference"><iframe src="https://craftinginterpreters.com/contents.html" title="Live reference page" referrerpolicy="no-referrer"></iframe></div>
+</main>
+<form aria-label="Comparison controls" onsubmit="return false">
+  <button type="button" data-value="100">Reference</button>
+  <input id="split" type="range" min="0" max="100" value="50" aria-label="Percentage of the reference page to show">
+  <button type="button" data-value="0">Local</button>
+  <a id="standalone" href="contents.html" target="_blank" rel="noopener">Open tab</a>
+</form>
+<script>
+  const split = document.getElementById('split');
+  function update() {
+    const root = document.documentElement;
+    root.style.setProperty('--split', split.value + '%');
+    root.dataset.view = split.value === '100' ? 'reference' : split.value === '0' ? 'local' : 'split';
+    document.getElementById('standalone').href = split.value === '100' ? 'https://craftinginterpreters.com/contents.html' : 'contents.html';
+  }
+  split.addEventListener('input', update);
+  for (const button of document.querySelectorAll('button[data-value]')) {
+    button.addEventListener('click', () => { split.value = button.dataset.value; update(); });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+/* Component metrics: https://rargo.rs/index.css and /src/demo/demo.css.
+   Keep the reference root sizes local to the samples, not the book layout. */
+@font-face {
+  font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800;
+  src: url('font/jetbrains-mono-latin.woff2') format('woff2'); font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono'; font-style: italic; font-weight: 100 800;
+  src: url('font/jetbrains-mono-latin-italic.woff2') format('woff2'); font-display: swap;
+}
+.chapter {
+  --sample-base: 15px;
+  --sample-step: calc(1.2 * var(--sample-base));
+  --sample-mono: 'JetBrains Mono', monospace;
+  --sample-weight: 450;
+  --highlight-bg: #e5eff2;
+}
+/* Multiply only the fill, not the lettering. The lower layer is the paper or panel. */
+article.chapter .challenges,
+article.chapter :is(.challenges, .design-note) :not(pre) > code,
+.chapter :not(pre) > code {
+  background-color: var(--highlight-paper, white);
+  background-image: linear-gradient(var(--highlight-bg), var(--highlight-bg));
+  background-blend-mode: multiply;
+}
+.chapter .challenges code { --highlight-paper: var(--highlight-bg); }
+article.chapter .design-note {
+  --highlight-paper: #e9f3d5;
+  background-color: var(--highlight-paper);
+  --badge-fill: color-mix(in srgb, var(--highlight-paper) 35%, #324b29);
+  --badge-icon: url('badge-pencil.svg');
+}
+.chapter .challenges {
+  --badge-fill: color-mix(in srgb, var(--highlight-bg) 35%, #244557);
+  --badge-icon: url('badge-prompt.svg');
+}
+/* Anchor to the heading so the badge does not change the margin-note layout. */
+article.chapter :is(.design-note, .challenges) > h2 {
+  position: relative;
+  padding-inline-end: 36px;
+}
+article.chapter :is(.design-note, .challenges) > h2::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-end: -8px;
+  transform: translate(50%, -50%);
+  box-sizing: border-box;
+  width: 37.44px;
+  height: 37.44px;
+  box-shadow: 0 0 0 7px white;
+  border-radius: 50%;
+  background: var(--badge-fill) var(--badge-icon) center / 24.48px 24.48px no-repeat;
+  pointer-events: none;
+}
+article.chapter .challenges > h2::after {
+  background-size: 27px 27px;
+  border-radius: 10.08px;
+}
+@media screen and (max-width: 480px) {
+  .chapter { --sample-base: 13.2px; }
+}
+article.chapter :is(.challenges, .design-note) :not(pre) > code,
+.chapter :not(pre) > code {
+  border-radius: 6px;
+  padding: 0px 4px;
+  color: #111c3b;
+  font-family: var(--sample-mono);
+  font-weight: var(--sample-weight);
+  font-size: .95em;
+  letter-spacing: -.025em;
+}
+.code-example {
+  margin: var(--sample-step) 3ch;
+  overflow: auto hidden;
+  font-size: var(--sample-base);
+  color: #000;
+}
+.code-example pre { margin: 0; padding: 0; font: var(--sample-weight) 1em/1.2 var(--sample-mono); word-break: break-all; }
+.code-example pre > code {
+  display: flex; flex-direction: column; overflow: auto clip;
+  padding: 0; color: inherit; background: none;
+  font: inherit; font-size: .88em; letter-spacing: -.025em; line-height: 1.2;
+  white-space: normal; counter-reset: line;
+}
+.code-example code > span { counter-increment: line; white-space: pre-wrap; }
+.code-example code > span::before {
+  content: counter(line); display: inline-block; box-sizing: content-box;
+  width: 3ch; padding-right: .5ch; margin-right: 1ch; text-align: right;
+  opacity: .35; border-right: 1px solid black; user-select: none;
+}
+.code-example figcaption { margin-top: var(--sample-step); }
+.command, .command-list {
+  display: flex; width: fit-content; max-width: 100%; margin: var(--sample-step) auto;
+}
+.command {
+  align-items: center; justify-content: center; color: #000;
+  font: var(--sample-weight) calc(.88 * var(--sample-base))/var(--sample-step) var(--sample-mono);
+}
+.command-list { flex-direction: column; align-items: flex-start; gap: calc(var(--sample-step) / 4); }
+.command-list .command { margin: 0; justify-content: flex-start; }
+.command::before { content: '$:'; text-indent: 0; color: #a2a9b1; }
+.cmd-text { text-indent: .25ch; overflow-wrap: anywhere; }
+.copy-cmd {
+  flex: none; margin: 0; padding: 0; border: 0; background: none; color: #a2a9b1;
+  cursor: pointer; line-height: 0;
+}
+.copy-cmd:hover, .copy-cmd:focus-visible { color: #000; }
+.copy-cmd svg { display: block; width: 1.15em; height: 1.15em; margin-left: 1.25ch; }
+.copy-cmd .check, .copy-cmd.copied .copy { display: none; }
+.copy-cmd.copied .check { display: block; color: #000; }

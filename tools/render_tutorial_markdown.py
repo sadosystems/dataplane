@@ -21,6 +21,7 @@ Usage, from the project root:
     uv run python tools/render_tutorial_markdown.py                 update the Markdown files
     uv run python tools/render_tutorial_markdown.py --check-stale   exit 1 if a file is out of date
 """
+# TODO: deslopify this.
 
 import re
 import sys

@@ -1,0 +1,28 @@
+/* Fern is commercial. Prefer an installed face, then a licensed local webfont. */
+@font-face {
+  font-family: 'Fern Variable'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: local('Fern Variable Roman'), local('FernVariable-Roman'),
+       url('font/private/Fern-Roman-VF.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fern Variable'; font-style: italic; font-weight: 400 800; font-display: swap;
+  src: local('Fern Variable Italic'), local('FernVariable-Italic'),
+       url('font/private/Fern-Italic-VF.woff2') format('woff2');
+}
+/* Use the display optical size for chapter titles; retain the book's layout. */
+.chapter > h1 {
+  font-family: 'Fern Variable', 'Crimson', Georgia, serif;
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 20;
+}
+/* Use the text optical size for prose. */
+.chapter :is(p, li, tbody td, figcaption) {
+  font-family: 'Fern Variable', 'Crimson', Georgia, serif;
+  font-weight: 480;
+  font-optical-sizing: auto;
+  font-variation-settings: 'opsz' 10;
+  font-variant-numeric: oldstyle-nums;
+  font-feature-settings: 'onum';
+}
+.chapter :is(p, li, tbody td, figcaption) strong { font-weight: 800; }
+.chapter > p { line-height: 1.375; }
