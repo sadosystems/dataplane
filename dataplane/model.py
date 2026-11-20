@@ -73,6 +73,10 @@ def _init_caller_module() -> str:
 class Package(_ModelNode):
     """Every model node in the module that creates the Package, by variable name.
 
+    The package's name is `name`. Assigning the Package to a variable is
+    optional, and the variable's name doesn't matter: the Package registers
+    itself when it's created, and packages_in finds it.
+
     Imported nodes are included, so Python's import system shares types
     between packages. The types are collected by collect_types, after the
     module has finished loading, so the Package can be anywhere in the file.
@@ -80,6 +84,18 @@ class Package(_ModelNode):
 
     name: str
     _module: str = field(default_factory=_init_caller_module, compare=False, hash=False, repr=False)
+
+    def __post_init__(self) -> None:
+        _PACKAGES.setdefault(self._module, []).append(self)
+
+
+# Every Package created, by the name of the module that created it.
+_PACKAGES: dict[str, list[Package]] = {}
+
+
+def packages_in(module_name: str) -> list[Package]:
+    """The packages created in a module, in the order they were created."""
+    return list(_PACKAGES.get(module_name, []))
 
 
 def collect_types(package: Package) -> dict[str, _ModelNode]:

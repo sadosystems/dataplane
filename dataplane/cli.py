@@ -1,7 +1,7 @@
 """The dataplane command line.
 
     dataplane gen ships.py          the only Package in ships.py
-    dataplane gen ships.py:ships    the Package in the variable `ships`
+    dataplane gen ships.py:ships    the Package with name="ships"
 """
 
 import argparse
@@ -11,7 +11,7 @@ from pathlib import Path
 from types import ModuleType
 
 from dataplane.codegen import gen
-from dataplane.model import Package, collect_types
+from dataplane.model import Package, collect_types, packages_in
 
 
 def load(path: Path) -> ModuleType:
@@ -27,18 +27,15 @@ def load(path: Path) -> ModuleType:
 
 
 def find_package(module: ModuleType, name: str | None) -> Package:
-    packages = {
-        k: v for k, v in vars(module).items()
-        if isinstance(v, Package) and v._module == module.__name__  # pyright: ignore[reportPrivateUsage]
-    }
+    packages = packages_in(module.__name__)
     if name is not None:
-        if name not in packages:
+        packages = [p for p in packages if p.name == name]
+        if not packages:
             sys.exit(f"dataplane: {module.__name__} has no Package named {name!r}")
-        return packages[name]
     if len(packages) != 1:
-        found = ", ".join(packages) or "none"
+        found = ", ".join(p.name for p in packages) or "none"
         sys.exit(f"dataplane: {module.__name__} must have exactly 1 Package (found: {found}); choose one with FILE:NAME")
-    return next(iter(packages.values()))
+    return packages[0]
 
 
 def report_issues(package: Package) -> int:
