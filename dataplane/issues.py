@@ -25,7 +25,12 @@ class MissingSize:
 class LeadingZero:
     name: str
 
-type Issue = UnknownNumberName | BadFloatSize | MissingSize | LeadingZero
+@dataclass(frozen=True)
+class SizeOutOfRange:
+    name: str
+    size: int
+
+type Issue = UnknownNumberName | BadFloatSize | MissingSize | LeadingZero | SizeOutOfRange
 
 def describe(issue: Issue) -> str:
     match issue:
@@ -37,5 +42,7 @@ def describe(issue: Issue) -> str:
             return f"number type name {name!r}: {name[:1]} must be followed by a size, such as {name[:1]}8"
         case LeadingZero(name):
             return f"number type name {name!r}: write the size without leading zeros"
+        case SizeOutOfRange(name, size):
+            return f"number type name {name!r}: size {size} must be 1 to 128"
         case _:
             assert_never(issue)
