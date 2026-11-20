@@ -19,6 +19,7 @@ Paths are relative to the project root.
 Usage, from the project root:
 
     uv run python tools/render_tutorial_markdown.py                 update the Markdown files
+    uv run python tools/render_tutorial_markdown.py --check-stale   exit 1 if a file is out of date
 """
 
 import re
@@ -39,7 +40,6 @@ SNIPPET = re.compile(r"<!-- snippet: (\S+?)#(\S+) -->\n.*?<!-- /snippet -->", re
 
 def fail(msg: str) -> NoReturn:
     sys.exit(f"render_tutorial_markdown: {msg}")
-
 
 
 @cache
@@ -88,14 +88,21 @@ def render(md: Path, text: str) -> str:
 
 def main() -> None:
     args = sys.argv[1:]
-    if args:
-        fail(f"unknown arguments {args}")
+    if any(a != "--check-stale" for a in args):
+        fail(f"unknown arguments {args}; the only option is --check-stale")
+    check = "--check-stale" in args
+    stale: list[Path] = []
     for md in sorted(DOCS.rglob("*.md")):
         old = md.read_text()
         new = render(md, old)
         if new != old:
-            md.write_text(new)
-            print("updated: " + str(md.relative_to(ROOT)))
+            stale.append(md.relative_to(ROOT))
+            if not check:
+                md.write_text(new)
+    for p in stale:
+        print(("out of date: " if check else "updated: ") + str(p))
+    if check and stale:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
