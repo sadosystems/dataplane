@@ -110,3 +110,7 @@ class Number(_ModelNode):
                 issue = UnknownNumberName(name)
 
         return cls(_issues=[issue], _at=at)
+
+
+class Bool(_ModelNode):
+    """True or False. 1 bit on the wire."""
