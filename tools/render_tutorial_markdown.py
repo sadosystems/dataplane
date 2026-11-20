@@ -43,16 +43,27 @@ def fail(msg: str) -> NoReturn:
 @cache
 def regions(path: Path) -> dict[str, str]:
     """Return the code of each region in a source file, by name."""
+    if path.suffix not in COMMENT:
+        fail(f"{path.relative_to(ROOT)}: unknown file type {path.suffix}")
     c = re.escape(COMMENT[path.suffix])
     found: dict[str, str] = {}
     name: str | None = None
     lines: list[str] = []
-    for line in path.read_text().splitlines():
+    start = 0
+    for n, line in enumerate(path.read_text().splitlines(), 1):
         if m := re.fullmatch(rf"\s*{c} region: (\S+)\s*", line):
-            name, lines = m[1], []
-        elif name and re.fullmatch(rf"\s*{c} endregion\s*", line):
+            if name:
+                fail(f"{path.relative_to(ROOT)}:{n}: region {m[1]} starts inside region {name}")
+            name, lines, start = m[1], [], n
+        elif re.fullmatch(rf"\s*{c} endregion\s*", line):
+            if not name:
+                fail(f"{path.relative_to(ROOT)}:{n}: endregion without region")
+            if name in found:
+                fail(f"{path.relative_to(ROOT)}:{start}: duplicate region {name}")
             found[name] = textwrap.dedent("\n".join(lines)).strip("\n")
             name = None
         elif name:
             lines.append(line)
+    if name:
+        fail(f"{path.relative_to(ROOT)}:{start}: region {name} is not closed")
     return found
