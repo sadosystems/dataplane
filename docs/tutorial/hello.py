@@ -11,3 +11,13 @@ def test_types():
     assert (tag.bits, tag.signed) == (12, False)
     assert mass.app_type == "f32"
     assert not (health.borked() or tag.borked() or mass.borked() or docked.borked())
+
+
+def test_bad_type():
+    # region: bad_type
+    from dataplane.model import Number
+
+    wide = Number.of("u129")
+    # endregion
+    assert wide.borked()
+    assert len(wide._issues) == 1
