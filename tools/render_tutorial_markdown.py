@@ -34,6 +34,8 @@ DOCS = ROOT / "docs"
 COMMENT = {".py": "#", ".c": "//", ".h": "//", ".cpp": "//", ".hpp": "//", ".go": "//", ".rs": "//", ".ts": "//"}
 LANG = {".py": "python", ".c": "c", ".h": "c", ".cpp": "cpp", ".hpp": "cpp", ".go": "go", ".rs": "rust", ".ts": "typescript"}
 
+SNIPPET = re.compile(r"<!-- snippet: (\S+?)#(\S+) -->\n.*?<!-- /snippet -->", re.S)
+
 
 def fail(msg: str) -> NoReturn:
     sys.exit(f"render_tutorial_markdown: {msg}")
@@ -67,3 +69,18 @@ def regions(path: Path) -> dict[str, str]:
     if name:
         fail(f"{path.relative_to(ROOT)}:{start}: region {name} is not closed")
     return found
+
+
+def render(md: Path, text: str) -> str:
+    """Return the Markdown text with every snippet block filled in."""
+
+    def replace(m: re.Match[str]) -> str:
+        src = ROOT / m[1]
+        if not src.is_file():
+            fail(f"{md.relative_to(ROOT)}: no file {m[1]}")
+        code = regions(src).get(m[2])
+        if code is None:
+            fail(f"{md.relative_to(ROOT)}: no region {m[2]} in {m[1]}")
+        return f"<!-- snippet: {m[1]}#{m[2]} -->\n```{LANG[src.suffix]}\n{code}\n```\n<!-- /snippet -->"
+
+    return SNIPPET.sub(replace, text)
