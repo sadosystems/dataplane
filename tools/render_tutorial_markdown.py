@@ -84,3 +84,19 @@ def render(md: Path, text: str) -> str:
         return f"<!-- snippet: {m[1]}#{m[2]} -->\n```{LANG[src.suffix]}\n{code}\n```\n<!-- /snippet -->"
 
     return SNIPPET.sub(replace, text)
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    if args:
+        fail(f"unknown arguments {args}")
+    for md in sorted(DOCS.rglob("*.md")):
+        old = md.read_text()
+        new = render(md, old)
+        if new != old:
+            md.write_text(new)
+            print("updated: " + str(md.relative_to(ROOT)))
+
+
+if __name__ == "__main__":
+    main()
