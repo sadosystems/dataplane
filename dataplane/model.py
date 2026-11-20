@@ -81,6 +81,16 @@ class Package(_ModelNode):
     name: str
     _module: str = field(default_factory=_init_caller_module, compare=False, hash=False, repr=False)
 
+
+def collect_types(package: Package) -> dict[str, _ModelNode]:
+    """The package's types: every model node in its module, except packages."""
+    module = sys.modules[package._module] # pyright: ignore[reportPrivateUsage]
+    return {
+        name: value
+        for name, value in vars(module).items()
+        if isinstance(value, _ModelNode) and not isinstance(value, Package)
+    }
+
 # --- Type stuff ---
 
 # Scalars
