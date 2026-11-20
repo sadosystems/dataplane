@@ -37,3 +37,22 @@ LANG = {".py": "python", ".c": "c", ".h": "c", ".cpp": "cpp", ".hpp": "cpp", ".g
 
 def fail(msg: str) -> NoReturn:
     sys.exit(f"render_tutorial_markdown: {msg}")
+
+
+
+@cache
+def regions(path: Path) -> dict[str, str]:
+    """Return the code of each region in a source file, by name."""
+    c = re.escape(COMMENT[path.suffix])
+    found: dict[str, str] = {}
+    name: str | None = None
+    lines: list[str] = []
+    for line in path.read_text().splitlines():
+        if m := re.fullmatch(rf"\s*{c} region: (\S+)\s*", line):
+            name, lines = m[1], []
+        elif name and re.fullmatch(rf"\s*{c} endregion\s*", line):
+            found[name] = textwrap.dedent("\n".join(lines)).strip("\n")
+            name = None
+        elif name:
+            lines.append(line)
+    return found
