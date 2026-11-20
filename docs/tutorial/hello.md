@@ -18,3 +18,17 @@ docked = Bool()
 `health` is 0 to 1000, `tag` is a 12-bit unsigned number, `mass` is an `f32`
 in the application, and `docked` is true or false.
 
+## Mistakes don't raise
+
+A bad type still gives you a type. The problem is recorded on it, and
+analysis reports every problem at the end:
+
+<!-- snippet: docs/tutorial/hello.py#bad_type -->
+```python
+from dataplane.model import Number
+
+wide = Number.of("u129")
+```
+<!-- /snippet -->
+
+`wide.borked()` is `True`: a size of 129 is more than 128.
