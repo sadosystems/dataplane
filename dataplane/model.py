@@ -114,3 +114,41 @@ class Number(_ModelNode):
 
 class Bool(_ModelNode):
     """True or False. 1 bit on the wire."""
+
+# class Enum(_ModelNode):
+#     ...
+
+# class Bytes(_ModelNode):
+#     ...
+
+# Fixed Collections
+
+# class Struct(_ModelNode):
+#     ...
+
+# class TaggedUnion(_ModelNode):
+#     ...
+
+# class Array(_ModelNode):
+#     ...
+
+# Dynamic Collections
+
+# class List(_ModelNode):
+#     ...
+
+# class Map(_ModelNode):
+#     ...
+
+# Well Known Types
+
+# types of tagged Union
+
+# Option
+
+# Result
+
+# Duration
+
+# TimeStamp
+
