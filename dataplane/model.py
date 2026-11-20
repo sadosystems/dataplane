@@ -1,10 +1,15 @@
-from dataclasses import dataclass, field
 import sys
+from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any, Literal, dataclass_transform
 
 from dataplane.issues import (
-    BadFloatSize, Issue, LeadingZero, MissingSize, SizeOutOfRange, UnknownNumberName,
+    BadFloatSize,
+    Issue,
+    LeadingZero,
+    MissingSize,
+    SizeOutOfRange,
+    UnknownNumberName,
 )
 
 # An exact number. A float is read as its shortest decimal form, so 0.1
@@ -133,7 +138,7 @@ class Number(_ModelNode):
     app_type: Option[AppType] = None
 
     @classmethod
-    def of(cls, name: str) -> "Number":
+    def of(cls, name: str) -> Number:
         """
         Construct a Number from a type name.
             uN, iN (N in 1..128), f32 or f64.

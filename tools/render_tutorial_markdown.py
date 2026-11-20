@@ -35,7 +35,7 @@ DOCS = ROOT / "docs"
 COMMENT = {".py": "#", ".c": "//", ".h": "//", ".cpp": "//", ".hpp": "//", ".go": "//", ".rs": "//", ".ts": "//"}
 LANG = {".py": "python", ".c": "c", ".h": "c", ".cpp": "cpp", ".hpp": "cpp", ".go": "go", ".rs": "rust", ".ts": "typescript"}
 
-SNIPPET = re.compile(r"<!-- snippet: (\S+?)#(\S+) -->\n.*?<!-- /snippet -->", re.S)
+SNIPPET = re.compile(r"<!-- snippet: (\S+?)#(\S+) -->\n.*?<!-- /snippet -->", re.DOTALL)
 
 
 def fail(msg: str) -> NoReturn:
