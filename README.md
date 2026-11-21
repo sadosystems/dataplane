@@ -1,7 +1,11 @@
 # Conclusions
-I want app type to always be LE.
-Wire type is also always LE.
-Floats are illegal.
+always LE, just pretend BE doesnt exist (sorry uh powerpc?).
+We dont actually NEED floats.
 
-I want the general form of type niching.
+I want the general form of type niching / radix encoding
+we follow hintjens cheap / nasty split: schema evolution is for chumps
+instead of schema evolution, control messages off the data plane can cordinate getting to the same schema, a version header in every PDU (seperate from PDU id) (or something like that)
 
+unbounded collections should never exist ever, we are all about static allocation and costant work.
+
+A PDUs size is bounded but not fixed. TUs on the wire do not pad out to the largest variant.
