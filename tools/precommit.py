@@ -10,13 +10,13 @@ import sys
 from plumbum import local
 from slop import SLOP_FILES
 
-excluded_files = ",".join(SLOP_FILES)
+ruff_excluded_files = ",".join(SLOP_FILES)
 ty_excluded_files = [f"--exclude={f}" for f in SLOP_FILES]
 
 fixes = [
-    local["fix"],
-    local["ruff"]["check", "--fix", "--extend-exclude", excluded_files],
-    local["ruff"]["format", "--extend-exclude", excluded_files],
+    local["fix"], # our custom fixes
+    local["ruff"]["check", "--fix", "--extend-exclude", ruff_excluded_files],
+    local["ruff"]["format", "--extend-exclude", ruff_excluded_files],
 ]
 
 checks = [
