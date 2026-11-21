@@ -32,9 +32,6 @@ class NumberInfo:
 
     issue: issues.Issue | None = None
 
-    def is_float(self) -> bool:
-        return self.app_type in ("f32", "f64")
-
 
 def _exact(value: Exact) -> Fraction:
     # A float means its shortest decimal form, so 0.1 is exactly 1/10.
