@@ -77,6 +77,17 @@ def _report_issues(package: Package) -> int:
     return count
 
 
+def _exit_if_issues(package: Package) -> None:
+    """Report every issue in the package. If there are any, exit."""
+    count = _report_issues(package)
+    if not count:
+        return
+    s = "" if count == 1 else "s"
+    diagnostic.fatal(
+        f"could not generate `{package.name}` due to {count} previous error{s}"
+    )
+
+
 def _cmd_gen(target: str) -> None:
     file, name = target, None
     if not target.endswith(".py") and ":" in target:
@@ -85,11 +96,7 @@ def _cmd_gen(target: str) -> None:
     if not path.is_file():
         diagnostic.fatal(f"no file `{file}`")
     package = _find_package(_load(path), name)
-    if count := _report_issues(package):
-        s = "" if count == 1 else "s"
-        diagnostic.fatal(
-            f"could not generate `{package.name}` due to {count} previous error{s}"
-        )
+    _exit_if_issues(package)
     sys.stdout.write(gen(package))
 
 
