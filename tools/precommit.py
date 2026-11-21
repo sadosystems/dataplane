@@ -8,6 +8,9 @@ ty_excluded_files = [f"--exclude={f}" for f in SLOP_FILES]
 
 cmds = [
     local["ruff"][
+        "format", "--exit-non-zero-on-format", "--extend-exclude", excluded_files
+    ],
+    local["ruff"][
         "check", "--fix", "--exit-non-zero-on-fix", "--extend-exclude", excluded_files
     ],
     local["ty"]["check"][ty_excluded_files],
