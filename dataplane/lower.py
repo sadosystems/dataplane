@@ -29,23 +29,31 @@ class _Bad(Exception):
         self.issue = issue
 
 
+type Resolved = dict[model.DataPlaneType, IrType]
+"""Each model node that is resolved so far, and its IR."""
+
+
 def lower(package: model.Package) -> IrPackage:
     """Lower every type in the package."""
-    types = model.collect_types(package)
-    return IrPackage(
-        origin=package, types={name: resolve(t) for name, t in types.items()}
-    )
+    resolved: Resolved = {}
+    types: dict[str, IrType] = {}
+    for name, t in model.collect_types(package).items():
+        types[name] = resolve(t, resolved)
+    return IrPackage(origin=package, types=types)
 
 
-def resolve(t: model.DataPlaneType) -> IrType:
-    """Resolve any type the user wrote."""
+def resolve(t: model.DataPlaneType, resolved: Resolved) -> IrType:
+    if t in resolved:
+        return resolved[t]
     match t:
         case model.Number():
-            return resolve_number(t)
+            ir = resolve_number(t)
         case model.Enum():
-            return resolve_enum(t)
+            ir = resolve_enum(t)
         case model.Bool():
-            return Scalar(origin=t, info=BoolInfo())
+            ir = Scalar(origin=t, info=BoolInfo())
+    resolved[t] = ir
+    return ir
 
 
 # --- Number ---

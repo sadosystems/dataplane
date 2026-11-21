@@ -64,7 +64,11 @@ def _choose_help(module_name: str) -> str:
 
 def _report_issues(package: IrPackage) -> int:
     count = 0
+    seen: set[int] = set()  # ids: a node under 2 names is reported once
     for name, ir in package.types.items():
+        if id(ir) in seen:
+            continue
+        seen.add(id(ir))
         for issue in ir.issues:
             diagnostic.error(issue.describe(), ir.origin._at, label=f"in `{name}`")
             count += 1
