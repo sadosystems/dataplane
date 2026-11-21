@@ -33,8 +33,26 @@ from typing import NoReturn
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 
-COMMENT = {".py": "#", ".c": "//", ".h": "//", ".cpp": "//", ".hpp": "//", ".go": "//", ".rs": "//", ".ts": "//"}
-LANG = {".py": "python", ".c": "c", ".h": "c", ".cpp": "cpp", ".hpp": "cpp", ".go": "go", ".rs": "rust", ".ts": "typescript"}
+COMMENT = {
+    ".py": "#",
+    ".c": "//",
+    ".h": "//",
+    ".cpp": "//",
+    ".hpp": "//",
+    ".go": "//",
+    ".rs": "//",
+    ".ts": "//",
+}
+LANG = {
+    ".py": "python",
+    ".c": "c",
+    ".h": "c",
+    ".cpp": "cpp",
+    ".hpp": "cpp",
+    ".go": "go",
+    ".rs": "rust",
+    ".ts": "typescript",
+}
 
 SNIPPET = re.compile(r"<!-- snippet: (\S+?)#(\S+) -->\n.*?<!-- /snippet -->", re.DOTALL)
 
@@ -56,7 +74,9 @@ def regions(path: Path) -> dict[str, str]:
     for n, line in enumerate(path.read_text().splitlines(), 1):
         if m := re.fullmatch(rf"\s*{c} region: (\S+)\s*", line):
             if name is not None:
-                fail(f"{path.relative_to(ROOT)}:{n}: region {m[1]} starts inside region {name}")
+                fail(
+                    f"{path.relative_to(ROOT)}:{n}: region {m[1]} starts inside region {name}"
+                )
             name, lines, start = str(m[1]), list[str](), n
         elif re.fullmatch(rf"\s*{c} endregion\s*", line):
             if name is None:

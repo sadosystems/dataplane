@@ -7,6 +7,7 @@ def test_type_union_is_complete():
     """
     This is a ratchet to make sure that the list of types that get added to the union DataPlaneType contains all the DataPlaneTypes (subclasses of _Type)
     """
+
     def _concrete_subclasses(cls: type) -> set[type]:
         found: set[type] = set()
         for sub in cls.__subclasses__():

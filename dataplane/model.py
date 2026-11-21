@@ -20,12 +20,22 @@ type Exact = int | float | Fraction
 type Option[T] = T | None
 
 type AppType = Literal[
-    "u8", "u16", "u32", "u64", "u128",
-    "i8", "i16", "i32", "i64", "i128",
-    "f32", "f64",
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "u128",
+    "i8",
+    "i16",
+    "i32",
+    "i64",
+    "i128",
+    "f32",
+    "f64",
 ]
 
 # --- Model nodes ---
+
 
 @dataclass(frozen=True)
 class CodeLocation:
@@ -60,7 +70,9 @@ class _ModelNode:
     """
 
     _issues: list[Issue] = field(default_factory=list[Issue], compare=False, hash=False)
-    _at: CodeLocation = field(default_factory=_init_caller, compare=False, hash=False, repr=False)
+    _at: CodeLocation = field(
+        default_factory=_init_caller, compare=False, hash=False, repr=False
+    )
 
     def __init_subclass__(cls, **kwargs: Any):
         super().__init_subclass__(**kwargs)
@@ -69,7 +81,9 @@ class _ModelNode:
     def borked(self) -> bool:
         return bool(self._issues)
 
+
 # --- Packages ---
+
 
 def _init_caller_module() -> str:
     # Called by the dataclass __init__, so 2 frames up is the user's module.
@@ -78,7 +92,9 @@ def _init_caller_module() -> str:
 
 class Package(_ModelNode):
     name: str
-    _module: str = field(default_factory=_init_caller_module, compare=False, hash=False, repr=False)
+    _module: str = field(
+        default_factory=_init_caller_module, compare=False, hash=False, repr=False
+    )
 
     def __post_init__(self) -> None:
         _PACKAGES.setdefault(self._module, []).append(self)
@@ -93,26 +109,31 @@ def packages_in(module_name: str) -> list[Package]:
 
 def collect_types(package: Package) -> dict[str, _Type]:
     module = sys.modules[package._module]
-    return {name: value for name, value in vars(module).items() if isinstance(value, _Type)}
+    return {
+        name: value for name, value in vars(module).items() if isinstance(value, _Type)
+    }
 
 
 # --- Type stuff ---
 
+
 class _Type(_ModelNode):
     """dummy"""
 
+
 # Scalars
+
 
 class Number(_Type):
     """A number.
     All fields are optional, if you dont set one it will be infered.
 
     `min`: The lowest possible scaled value
-    If None: 
+    If None:
         min of app_type
     Cannot be less than min of app_type
     Must be expressible in app_type
-    
+
     `max`: The highest possible scaled value
     If None:
         max of app_type
@@ -126,7 +147,7 @@ class Number(_Type):
     Must be expressible in app_type
 
     `bits`: The wire width.
-    If None: min/max/step, then app_type, fallback to 8 
+    If None: min/max/step, then app_type, fallback to 8
     Can be less than app_type.
     Can be more than the app type, but this results in padding.
     Cannot be less than the ceil(log2(cardinality)).
@@ -175,6 +196,7 @@ class Number(_Type):
 class Bool(_Type):
     """True or False. 1 bit on the wire."""
 
+
 # class Enum(_Type):
 #     ...
 
@@ -216,6 +238,5 @@ type DataPlaneType = Number | Bool
 
 # --- Network stuff ---
 
-class ProtocolDataUnit(_ModelNode):
-    
-    ...
+
+class ProtocolDataUnit(_ModelNode): ...

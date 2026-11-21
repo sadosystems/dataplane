@@ -17,10 +17,13 @@ class Issue:
         dataclass(frozen=True)(cls)
 
     def describe(self) -> str:
-        return self.message.format(**{f.name: getattr(self, f.name) for f in fields(self)})
+        return self.message.format(
+            **{f.name: getattr(self, f.name) for f in fields(self)}
+        )
 
 
 # --- Number type names (Number.of) ---
+
 
 class UnknownNumberName(Issue):
     message = "unknown number type name {name!r}; use uN, iN (N in 1..128), f32 or f64"

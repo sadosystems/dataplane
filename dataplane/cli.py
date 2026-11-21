@@ -9,8 +9,7 @@ Select the package you want to generate code for like:
 use file.py:package_name if the file has more than one package
 """
 
-
-# TODO: deslopify this 
+# TODO: deslopify this
 import argparse
 import importlib.util
 import sys
@@ -40,7 +39,9 @@ def _find_package(module: ModuleType, name: str | None) -> Package:
             sys.exit(f"dataplane: {module.__name__} has no Package named {name!r}")
     if len(packages) != 1:
         found = ", ".join(p.name for p in packages) or "none"
-        sys.exit(f"dataplane: {module.__name__} must have exactly 1 Package (found: {found}); choose one with FILE:NAME")
+        sys.exit(
+            f"dataplane: {module.__name__} must have exactly 1 Package (found: {found}); choose one with FILE:NAME"
+        )
     return packages[0]
 
 
@@ -71,7 +72,9 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="dataplane")
     commands = parser.add_subparsers(dest="command", required=True)
     gen_parser = commands.add_parser("gen", help="check a package and generate code")
-    gen_parser.add_argument("target", help="FILE.py, or FILE.py:NAME to choose a Package")
+    gen_parser.add_argument(
+        "target", help="FILE.py, or FILE.py:NAME to choose a Package"
+    )
     args = parser.parse_args(argv)
     _cmd_gen(args.target)
 

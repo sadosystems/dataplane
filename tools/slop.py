@@ -8,9 +8,16 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _find_slop_files() -> list[str]:
-    out = local["git"]("-C", ROOT, "ls-files", "--cached", "--others", "--ignored", "--exclude-per-directory=.slop")
+    out = local["git"](
+        "-C",
+        ROOT,
+        "ls-files",
+        "--cached",
+        "--others",
+        "--ignored",
+        "--exclude-per-directory=.slop",
+    )
     return sorted(set(out.splitlines()))
 
 
 SLOP_FILES = _find_slop_files()
-
