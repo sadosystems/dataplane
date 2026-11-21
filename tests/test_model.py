@@ -1,7 +1,7 @@
 from typing import get_args
 
 from dataplane.model import DataPlaneType, _Type
-from tools.fix import all_subclasses
+from tools.custom_fix import all_subclasses
 
 
 def test_type_union_is_complete():

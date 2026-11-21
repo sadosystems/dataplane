@@ -28,7 +28,7 @@ addopts = ["--import-mode=importlib"]
 [project.scripts]
 dataplane = "dataplane.cli:main"
 render-tutorial = "tools.render_tutorial_markdown:main"
-custom-fix = "tools.fix:main"
+custom-fix = "tools.custom_fix:main"
 fix = "tools.fix_check:fix"
 check = "tools.fix_check:check"
 precommit = "tools.precommit:main"
