@@ -3,7 +3,7 @@ import linecache
 import sys
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Any, Literal, dataclass_transform
+from typing import Any, Literal, dataclass_transform, final, overload, override
 
 # An exact number. A float is read as its shortest decimal form, so 0.1
 # means exactly 1/10 (lowering uses Fraction(repr(x))).
@@ -158,10 +158,57 @@ class Bool(_Type):
     """True or False. 1 bit on the wire."""
 
 
-class Enum(_Type):
-    """Classic Enum"""
+@final
+class Auto:
+    """The type of AUTO."""
 
-    variants: list[_Type]
+    @override
+    def __repr__(self) -> str:
+        return "AUTO"
+
+
+AUTO = Auto()  # An Enum value that gets picked automatically
+
+
+class Enum(_Type):
+    """Classic Enum.
+
+    color = Enum.of(
+        "red",
+        "green",
+        "blue",
+    )
+
+    status = Enum.of(
+        ok=AUTO,
+        warn=AUTO,
+        error=0xFE,
+        na=AUTO,
+    )
+    """
+
+    variants: list[str] | dict[str, int | Auto]
+
+    _mixed_names: list[str] = field(default_factory=list[str])
+
+    @overload
+    @classmethod
+    def of(cls, *names: str) -> Enum: ...
+
+    @overload
+    @classmethod
+    def of(cls, **values: int | Auto) -> Enum: ...
+
+    @classmethod
+    def of(cls, *names: str, **values: int | Auto) -> Enum:
+        """
+        Enum.of("red", "green", "blue")
+        Enum.of(ok=AUTO, warn=AUTO, error=0xFE, na=AUTO)
+        """
+        at = _location(1)
+        if values:
+            return cls(variants=values, _mixed_names=list(names), _at=at)
+        return cls(variants=list(names), _at=at)
 
 
 # class Bytes(_Type):
