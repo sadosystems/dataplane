@@ -1,2 +1,2 @@
 #!/bin/sh
-exec uv run python tools/precommit.py
+exec uv run precommit

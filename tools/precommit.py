@@ -15,7 +15,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from plumbum import TF, local
-from slop import SLOP_FILES
+
+from tools.slop import SLOP_FILES
 
 git = local["git"]
 
@@ -34,32 +35,34 @@ checks = [
     local["pytest"]["-q"],
 ]
 
-if git["diff", "--cached", "--quiet"] & TF:
-    sys.exit(0)  # nothing staged: git will say there is nothing to commit
 
-staged_tree = git("write-tree").strip()
-unstaged = git("diff", "--binary")
-git_dir = Path(git("rev-parse", "--git-dir").strip())
-patch_file = git_dir / f"precommit-{uuid4().hex}.patch"
-if unstaged:
-    patch_file.write_text(unstaged)
-    git("checkout", "--", ".")
+def main() -> None:
+    if git["diff", "--cached", "--quiet"] & TF:
+        return  # nothing staged: git will say there is nothing to commit
 
-try:
-    for fix in fixes:
-        fix.run_fg()
-    fixed = git("diff", "--name-only")
-    if fixed:
-        git("add", "--update")
-        print("Fixed and staged:", *fixed.split(), sep="\n  ", flush=True)
-    for cmd in checks:
-        cmd.run_fg()
-finally:
-    if unstaged and not git["apply", patch_file] & TF:
-        # A fix changed lines that you have unstaged edits to: undo the fixes.
-        git("read-tree", staged_tree)
+    staged_tree = git("write-tree").strip()
+    unstaged = git("diff", "--binary")
+    git_dir = Path(git("rev-parse", "--git-dir").strip())
+    patch_file = git_dir / f"precommit-{uuid4().hex}.patch"
+    if unstaged:
+        patch_file.write_text(unstaged)
         git("checkout", "--", ".")
-        git("apply", patch_file)
-        patch_file.unlink()
-        sys.exit("Fixes clash with unstaged edits and were undone. Stage them.")
-    patch_file.unlink(missing_ok=True)
+
+    try:
+        for fix in fixes:
+            fix.run_fg()
+        fixed = git("diff", "--name-only")
+        if fixed:
+            git("add", "--update")
+            print("Fixed and staged:", *fixed.split(), sep="\n  ", flush=True)
+        for cmd in checks:
+            cmd.run_fg()
+    finally:
+        if unstaged and not git["apply", patch_file] & TF:
+            # A fix changed lines that you have unstaged edits to: undo the fixes.
+            git("read-tree", staged_tree)
+            git("checkout", "--", ".")
+            git("apply", patch_file)
+            patch_file.unlink()
+            sys.exit("Fixes clash with unstaged edits and were undone. Stage them.")
+        patch_file.unlink(missing_ok=True)

@@ -29,3 +29,4 @@ addopts = ["--import-mode=importlib"]
 dataplane = "dataplane.cli:main"
 render-tutorial = "tools.render_tutorial_markdown:main"
 fix = "tools.fix:main"
+precommit = "tools.precommit:main"
