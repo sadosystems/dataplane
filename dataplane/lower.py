@@ -11,12 +11,14 @@ from typing import Literal
 from dataplane import issues
 from dataplane.dataplane_ir import (
     CompressedFloatInfo,
+    EnumInfo,
+    EnumVariant,
     FloatInfo,
     IntAppType,
     IntegerInfo,
     Scalar,
 )
-from dataplane.model import AppType, Exact, Number
+from dataplane.model import AUTO, AppType, Auto, Enum, Exact, Number
 
 
 class _Bad(Exception):
@@ -243,3 +245,65 @@ def _round(x: float, width: Literal[32, 64]) -> float:
 
 def _to_float(value: Fraction, width: Literal[32, 64]) -> float:
     return _round(float(value), width)
+
+
+# --- Enum ---
+
+
+def normalize_enum_variants(enum: Enum) -> list[tuple[str, int | Auto]]:
+    """The variants as (name, value) pairs, in order. Names alone are AUTO."""
+    match enum.variants:
+        case list() as names:
+            return [(name, AUTO) for name in names]
+        case dict() as values:
+            return list(values.items())
+
+
+def resolve_enum(enum: Enum) -> Scalar:
+    try:
+        variants = _enum_variants(enum)
+        _check_variant_names(variants)
+        resolved = _resolve_variants(enum, variants)
+    except _Bad as bad:
+        return Scalar.bad(enum, bad.issue)
+
+    variants = tuple(EnumVariant(name, value) for name, value in resolved.items())
+    return Scalar(origin=enum, info=EnumInfo(variants=variants))
+
+
+def _enum_variants(enum: Enum) -> list[tuple[str, int | Auto]]:
+    if enum._mixed_names:
+        raise _Bad(issues.MixedEnumArgs(enum))
+    variants = normalize_enum_variants(enum)
+    if not variants:
+        raise _Bad(issues.EmptyEnum())
+    return variants
+
+
+def _check_variant_names(variants: list[tuple[str, int | Auto]]) -> None:
+    seen: set[str] = set()
+    for name, _ in variants:
+        if name in seen:
+            raise _Bad(issues.DuplicateVariantName(name))
+        seen.add(name)
+
+
+def _resolve_variants(
+    enum: Enum, variants: list[tuple[str, int | Auto]]
+) -> dict[str, int]:
+    resolved: dict[str, int] = {}
+    next_num = 0
+    for name, n in variants:
+        match n:
+            case int():
+                resolved_num = n
+            case Auto():
+                resolved_num = next_num
+
+        if resolved_num in resolved.values():
+            raise _Bad(issues.DuplicateVariantValue(enum, resolved, name, resolved_num))
+
+        resolved[name] = resolved_num
+        next_num = resolved_num + 1
+
+    return resolved
