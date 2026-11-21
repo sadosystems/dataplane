@@ -5,15 +5,6 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any, Literal, dataclass_transform
 
-from dataplane.issues import (
-    BadFloatSize,
-    Issue,
-    LeadingZero,
-    MissingSize,
-    SizeOutOfRange,
-    UnknownNumberName,
-)
-
 # An exact number. A float is read as its shortest decimal form, so 0.1
 # means exactly 1/10 (lowering uses Fraction(repr(x))).
 # inf and nan are illegal.
@@ -88,22 +79,15 @@ class _ModelNode:
 
     eq=False: equality is identity, so 2 types with the same fields are different types.
 
-    _issues: problems with this node, from construction or from analysis.
-    A node with issues is poisoned.
-
     _at: where the user created the node. Set automatically; a constructor
     function such as Number.of passes its own caller's location.
     """
 
-    _issues: list[Issue] = field(default_factory=list[Issue])
     _at: CodeLocation = field(default_factory=_init_caller, repr=False)
 
     def __init_subclass__(cls, **kwargs: Any):
         super().__init_subclass__(**kwargs)
         dataclass(frozen=True, kw_only=True, eq=False)(cls)
-
-    def borked(self) -> bool:
-        return bool(self._issues)
 
 
 # --- Packages ---
@@ -147,36 +131,28 @@ class _Type(_ModelNode):
 
 
 class Number(_Type):
-    """A number.
-    All fields are optional, if you dont set one it will be infered.
+    """A number. Fields that you don't set are inferred when it is lowered.
 
-    `min`: The lowest possible scaled value
-    If None:
-        min of app_type
-    Cannot be less than min of app_type
-    Must be expressible in app_type
+    `min`, `max`: the lowest and highest value.
+    If not set: from bits and signed, so bits=12 is 0 to 4095.
 
-    `max`: The highest possible scaled value
-    If None:
-        max of app_type
-    Cannot be more than max of app_type
-    Must be expressible in app_type
+    `step`: the distance between 2 values. If not set: 1.
+    For an integer, max - min must be a whole number of steps.
 
-    `step`: aka resolution
-    If None and app_type is not float: 1
-    else: None (full width floats, unless a step is specified)
-    Can not be more than (max - min)
-    Must be expressible in app_type
+    `bits`: the wire width. If not set: the bits that the range needs.
+    Can't be less than the range needs. More is padding.
 
-    `bits`: The wire width.
-    If None: min/max/step, then app_type, fallback to 8
-    Can be less than app_type.
-    Can be more than the app type, but this results in padding.
-    Cannot be less than the ceil(log2(cardinality)).
+    `signed`: if not set: from app_type, then min < 0, then unsigned.
 
-    `signed`: priority: app_type, min
+    `app_type`: the type in application code.
+    If not set: the smallest uN or iN that holds the range.
 
-    `app_type`:       the type in application code.
+    With nothing set, a Number is a u8.
+
+    Floats (app_type f32 or f64): set none of min, max and step for a
+    full-width float, or all 3 for a compressed float. As in schema, a
+    compressed float has ceil((max - min) / step) steps, so the real step can
+    be less than `step`.
     """
 
     min: Option[Exact] = None
@@ -186,47 +162,26 @@ class Number(_Type):
     signed: Option[bool] = None
     app_type: Option[AppType] = None
 
+    _from: Option[str] = None
+
     @classmethod
     def of(cls, name: str) -> Number:
-        """
-        Construct a Number from a type name.
-            uN, iN (N in 1..128), f32 or f64.
-        """
-        at = _location(1)
-        first_letter, digits = name[:1], name[1:]
-        issue: Issue
-
-        match first_letter:
-            case "f" if name in ("f32", "f64"):
-                return cls(app_type=name, _at=at)
-            case "f":
-                issue = BadFloatSize(name)
-            case "u" | "i" if not digits.isdigit():
-                issue = MissingSize(name)
-            case "u" | "i" if len(digits) > 1 and digits.startswith("0"):
-                issue = LeadingZero(name)
-            case "u" | "i" if not 1 <= int(digits) <= 128:
-                issue = SizeOutOfRange(name, int(digits))
-            case "u" | "i":
-                return cls(bits=int(digits), signed=first_letter == "i", _at=at)
-            case _:
-                issue = UnknownNumberName(name)
-
-        return cls(_issues=[issue], _at=at)
+        """A Number from a type name: uN, iN (N in 1..128), f32 or f64."""
+        return cls(_from=name, _at=_location(1))
 
 
-f32 = Number(app_type="f32")
-f64 = Number(app_type="f64")
-u8 = Number(app_type="u8")
-u16 = Number(app_type="u16")
-u32 = Number(app_type="u32")
-u64 = Number(app_type="u64")
-u128 = Number(app_type="u128")
-i8 = Number(app_type="i8")
-i16 = Number(app_type="i16")
-i32 = Number(app_type="i32")
-i64 = Number(app_type="i64")
-i128 = Number(app_type="i128")
+f32 = Number.of("f32")
+f64 = Number.of("f64")
+u8 = Number.of("u8")
+u16 = Number.of("u16")
+u32 = Number.of("u32")
+u64 = Number.of("u64")
+u128 = Number.of("u128")
+i8 = Number.of("i8")
+i16 = Number.of("i16")
+i32 = Number.of("i32")
+i64 = Number.of("i64")
+i128 = Number.of("i128")
 
 
 class Bool(_Type):

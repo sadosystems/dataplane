@@ -20,8 +20,8 @@ in the application, and `docked` is true or false.
 
 ## Mistakes don't raise
 
-A bad type still gives you a type. The problem is recorded on it, and
-analysis reports every problem at the end:
+A bad type still gives you a type. Lowering finds the problem, and
+reports every problem at the end:
 
 <!-- snippet: docs/tutorial/hello.py#bad_type -->
 ```python
@@ -31,4 +31,4 @@ wide = Number.of("u129")
 ```
 <!-- /snippet -->
 
-`wide.borked()` is `True`: a size of 129 is more than 128.
+`wide` is reported when it is lowered: a size of 129 is more than 128.

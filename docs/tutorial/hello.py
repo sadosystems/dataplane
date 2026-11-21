@@ -7,10 +7,14 @@ def test_types():
     mass = Number.of("f32")
     docked = Bool()
     # endregion
+    from dataplane.lower import number_info
+
+    assert isinstance(docked, Bool)
+
     assert (health.min, health.max) == (0, 1000)
-    assert (tag.bits, tag.signed) == (12, False)
-    assert mass.app_type == "f32"
-    assert not (health.borked() or tag.borked() or mass.borked() or docked.borked())
+    t = number_info(tag)
+    assert (t.bits, t.signed) == (12, False)
+    assert number_info(mass).app_type == "f32"
 
 
 def test_bad_type():
@@ -19,5 +23,8 @@ def test_bad_type():
 
     wide = Number.of("u129")
     # endregion
-    assert wide.borked()
-    assert len(wide._issues) == 1
+    from dataplane.issues import SizeOutOfRange
+    from dataplane.lower import resolve_number
+
+    [issue] = resolve_number(wide).issues
+    assert isinstance(issue, SizeOutOfRange)

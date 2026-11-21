@@ -19,7 +19,8 @@ from types import ModuleType
 
 from dataplane import diagnostic
 from dataplane.codegen import gen
-from dataplane.model import Package, collect_types, packages_in
+from dataplane.lower import resolve_number
+from dataplane.model import Number, Package, collect_types, packages_in
 
 
 def _load(path: Path) -> ModuleType:
@@ -63,8 +64,11 @@ def _choose_help(module_name: str) -> str:
 def _report_issues(package: Package) -> int:
     count = 0
     for name, node in collect_types(package).items():
-        for issue in node._issues:
-            diagnostic.error(issue.describe(), node._at, label=f"in `{name}`")
+        if not isinstance(node, Number):
+            continue  # only Numbers are resolved so far
+        ir = resolve_number(node)
+        for issue in ir.issues:
+            diagnostic.error(issue.describe(), ir.origin._at, label=f"in `{name}`")
             count += 1
     return count
 
