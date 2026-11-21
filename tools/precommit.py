@@ -7,6 +7,7 @@ excluded_files = ",".join(SLOP_FILES)
 ty_excluded_files = [f"--exclude={f}" for f in SLOP_FILES]
 
 cmds = [
+    local["fix"],
     local["ruff"][
         "format", "--exit-non-zero-on-format", "--extend-exclude", excluded_files
     ],
