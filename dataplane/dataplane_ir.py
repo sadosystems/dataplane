@@ -9,7 +9,7 @@ from itertools import pairwise
 from typing import Any, Literal, dataclass_transform
 
 from dataplane.issues import Issue
-from dataplane.model import Package, _ModelNode
+from dataplane.model import Package, ProtocolDataUnit, _ModelNode
 
 type IntAppType = Literal[
     "u8", "u16", "u32", "u64", "u128", "i8", "i16", "i32", "i64", "i128"
@@ -173,11 +173,15 @@ type IrType = Scalar | Product | Vector | Sum
 
 
 @dataclass(frozen=True, kw_only=True)
-class IrPackage:
-    """A lowered Package: what codegen reads. Not a type, so not an _IrType."""
+class IrPdu:
+    origin: ProtocolDataUnit
 
+
+@dataclass(frozen=True, kw_only=True)
+class IrPackage:
     origin: Package
     types: dict[str, IrType]
+    pdus: dict[str, IrPdu]
 
     @property
     def name(self) -> str:

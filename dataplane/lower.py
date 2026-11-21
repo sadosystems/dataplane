@@ -18,6 +18,7 @@ from dataplane.dataplane_ir import (
     IntAppType,
     IntegerInfo,
     IrPackage,
+    IrPdu,
     IrType,
     Scalar,
 )
@@ -34,16 +35,23 @@ type Resolved = dict[model.DataPlaneType, IrType]
 
 
 def lower(package: model.Package) -> IrPackage:
-    """
-    Lower every type in the package.
-    first desugaring / type resolution
-    second determine layout for PDUs
-    """
+    """Lower every type and PDU in the package."""
     resolved: Resolved = {}
     types: dict[str, IrType] = {}
-    for name, t in package.collect().items():
-        types[name] = resolve(t, resolved)
-    return IrPackage(origin=package, types=types)
+    pdus: dict[str, IrPdu] = {}
+    for name, node in package.collect().items():
+        match node:
+            case model.ProtocolDataUnit():
+                pdus[name] = layout(node, resolved)
+            case _:
+                types[name] = resolve(node, resolved)
+    return IrPackage(origin=package, types=types, pdus=pdus)
+
+
+def layout(pdu: model.ProtocolDataUnit, resolved: Resolved) -> IrPdu:
+    """Lay out a PDU. It resolves its field types with `resolved`. A dummy
+    for now."""
+    return IrPdu(origin=pdu)
 
 
 def resolve(t: model.DataPlaneType, resolved: Resolved) -> IrType:

@@ -95,16 +95,17 @@ class Package(_ModelNode):
     def __post_init__(self) -> None:
         _PACKAGES.setdefault(self._module, []).append(self)
 
-    def collect(self) -> dict[str, DataPlaneType]:
-        """Every type in the module of this package, by variable name."""
+    def collect(self) -> dict[str, DataPlaneType | ProtocolDataUnit]:
+        """Every type and PDU in the module of this package, by variable name."""
         module = sys.modules[self._module]
-        # The cast is safe: test_type_union_is_complete checks that
-        # DataPlaneType is every _Type.
-        return {
-            name: cast(DataPlaneType, value)
-            for name, value in vars(module).items()
-            if isinstance(value, _Type)
-        }
+        collected: dict[str, DataPlaneType | ProtocolDataUnit] = {}
+        for name, value in vars(module).items():
+            match value:
+                case ProtocolDataUnit():
+                    collected[name] = value
+                case _Type():
+                    collected[name] = cast(DataPlaneType, value)
+        return collected
 
 
 _PACKAGES: dict[str, list[Package]] = {}
