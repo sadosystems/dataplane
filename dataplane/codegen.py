@@ -1,6 +1,6 @@
 """Code generation backends. They read only the IR."""
 
-from dataplane.dataplane_ir import IrPackage
+from dataplane.ir import IrPackage
 
 
 def gen(package: IrPackage) -> str:

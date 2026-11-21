@@ -7,9 +7,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import TypeAliasType, get_args
 
-import dataplane.dataplane_ir
+import dataplane.ir
 import dataplane.model
-from dataplane.dataplane_ir import IrType, _IrType
+from dataplane.ir import IrType, _IrType
 from dataplane.model import DataPlaneType, _Type
 
 
@@ -44,4 +44,4 @@ def fix_union(alias: TypeAliasType, base: type, module: ModuleType) -> None:
 
 def main() -> None:
     fix_union(DataPlaneType, _Type, dataplane.model)
-    fix_union(IrType, _IrType, dataplane.dataplane_ir)
+    fix_union(IrType, _IrType, dataplane.ir)

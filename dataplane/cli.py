@@ -18,7 +18,7 @@ from pathlib import Path
 from types import ModuleType
 
 from dataplane.codegen import gen
-from dataplane.dataplane_ir import IrPackage
+from dataplane.ir import IrPackage
 from dataplane.lower import lower
 from dataplane.model import Package, packages_in
 from dataplane.utils import diagnostic

@@ -1,6 +1,6 @@
 from typing import get_args
 
-from dataplane.dataplane_ir import IrType, _IrType
+from dataplane.ir import IrType, _IrType
 from tools.custom_fix import all_subclasses
 
 

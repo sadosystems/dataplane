@@ -9,7 +9,7 @@ from fractions import Fraction
 from typing import Literal
 
 from dataplane import issues, model
-from dataplane.dataplane_ir import (
+from dataplane.ir import (
     BoolInfo,
     CompressedFloatInfo,
     EnumInfo,
