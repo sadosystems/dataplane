@@ -18,8 +18,8 @@ from pathlib import Path
 from types import ModuleType
 
 from dataplane.codegen import gen
-from dataplane.lower import resolve_enum, resolve_number
-from dataplane.model import Enum, Number, Package, collect_types, packages_in
+from dataplane.lower import resolve
+from dataplane.model import Package, collect_types, packages_in
 from dataplane.utils import diagnostic
 
 
@@ -64,13 +64,7 @@ def _choose_help(module_name: str) -> str:
 def _report_issues(package: Package) -> int:
     count = 0
     for name, node in collect_types(package).items():
-        match node:
-            case Number():
-                ir = resolve_number(node)
-            case Enum():
-                ir = resolve_enum(node)
-            case _:
-                continue  # only Numbers and Enums are resolved so far
+        ir = resolve(node)
         for issue in ir.issues:
             diagnostic.error(issue.describe(), ir.origin._at, label=f"in `{name}`")
             count += 1

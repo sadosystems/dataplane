@@ -10,12 +10,14 @@ from typing import Literal
 
 from dataplane import issues, model
 from dataplane.dataplane_ir import (
+    BoolInfo,
     CompressedFloatInfo,
     EnumInfo,
     EnumVariant,
     FloatInfo,
     IntAppType,
     IntegerInfo,
+    IrType,
     Scalar,
 )
 
@@ -24,6 +26,17 @@ class _Bad(Exception):
     def __init__(self, issue: issues.Issue):
         super().__init__(issue)
         self.issue = issue
+
+
+def resolve(t: model.DataPlaneType) -> IrType:
+    """Resolve any type the user wrote."""
+    match t:
+        case model.Number():
+            return resolve_number(t)
+        case model.Enum():
+            return resolve_enum(t)
+        case model.Bool():
+            return Scalar(origin=t, info=BoolInfo())
 
 
 # --- Number ---

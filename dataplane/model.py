@@ -3,7 +3,7 @@ import linecache
 import sys
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Any, Literal, dataclass_transform, final, overload, override
+from typing import Any, Literal, cast, dataclass_transform, final, overload, override
 
 # An exact number. A float is read as its shortest decimal form, so 0.1
 # means exactly 1/10 (lowering uses Fraction(repr(x))).
@@ -103,10 +103,14 @@ def packages_in(module_name: str) -> list[Package]:
     return list(_PACKAGES.get(module_name, []))
 
 
-def collect_types(package: Package) -> dict[str, _Type]:
+def collect_types(package: Package) -> dict[str, DataPlaneType]:
     module = sys.modules[package._module]
+    # The cast is safe: test_type_union_is_complete checks that DataPlaneType
+    # is every _Type.
     return {
-        name: value for name, value in vars(module).items() if isinstance(value, _Type)
+        name: cast(DataPlaneType, value)
+        for name, value in vars(module).items()
+        if isinstance(value, _Type)
     }
 
 
