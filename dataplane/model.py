@@ -75,14 +75,6 @@ def _init_caller() -> CodeLocation:
 @dataclass_transform(kw_only_default=True, frozen_default=True, eq_default=False)
 @dataclass(frozen=True, kw_only=True, eq=False)
 class _ModelNode:
-    """Base of every model node. Subclasses become frozen, keyword-only dataclasses.
-
-    eq=False: equality is identity, so 2 types with the same fields are different types.
-
-    _at: where the user created the node. Set automatically; a constructor
-    function such as Number.of passes its own caller's location.
-    """
-
     _at: CodeLocation = field(default_factory=_init_caller, repr=False)
 
     def __init_subclass__(cls, **kwargs: Any):
@@ -131,29 +123,7 @@ class _Type(_ModelNode):
 
 
 class Number(_Type):
-    """A number. Fields that you don't set are inferred when it is lowered.
-
-    `min`, `max`: the lowest and highest value.
-    If not set: from bits and signed, so bits=12 is 0 to 4095.
-
-    `step`: the distance between 2 values. If not set: 1.
-    For an integer, max - min must be a whole number of steps.
-
-    `bits`: the wire width. If not set: the bits that the range needs.
-    Can't be less than the range needs. More is padding.
-
-    `signed`: if not set: from app_type, then min < 0, then unsigned.
-
-    `app_type`: the type in application code.
-    If not set: the smallest uN or iN that holds the range.
-
-    With nothing set, a Number is a u8.
-
-    Floats (app_type f32 or f64): set none of min, max and step for a
-    full-width float, or all 3 for a compressed float. As in schema, a
-    compressed float has ceil((max - min) / step) steps, so the real step can
-    be less than `step`.
-    """
+    """A number."""
 
     min: Option[Exact] = None
     max: Option[Exact] = None
