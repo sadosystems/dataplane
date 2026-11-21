@@ -204,8 +204,10 @@ class Enum(_Type):
         Enum.of(ok=AUTO, warn=AUTO, error=0xFE, na=AUTO)
         """
         at = _location(1)
-        if values:
+        if names and values:
             return cls(variants=values, _mixed_names=list(names), _at=at)
+        if values:
+            return cls(variants=values, _at=at)
         return cls(variants=list(names), _at=at)
 
 
