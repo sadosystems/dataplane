@@ -149,9 +149,7 @@ def _resolve_integer(number: Number, info: NumberInfo) -> Scalar:
     if (hi - lo) % step:
         return Scalar.bad(number, issues.StepNotDivisor(str(hi - lo), str(step)))
     needed = int((hi - lo) / step).bit_length()
-    if info.bits is None:
-        info.bits = needed
-    if info.bits < needed:
+    if info.bits is not None and info.bits < needed:
         return Scalar.bad(number, issues.TooFewBits(info.bits, needed))
 
     if info.app_type is None:
@@ -170,7 +168,7 @@ def _resolve_integer(number: Number, info: NumberInfo) -> Scalar:
     return Scalar(
         origin=number,
         info=IntegerInfo(min=int(lo), max=int(hi), step=int(step), app_type=app_type),
-        bits=info.bits,
+        bits_override=info.bits,
     )
 
 
@@ -194,10 +192,11 @@ def _resolve_float(number: Number, info: NumberInfo) -> Scalar:
 def _float(number: Number, info: NumberInfo) -> Scalar:
     """A full-width float: the raw IEEE bits."""
     app_width = 32 if info.app_type == "f32" else 64
-    bits = app_width if info.bits is None else info.bits
-    if bits < app_width:
-        return Scalar.bad(number, issues.TooFewBits(bits, app_width))
-    return Scalar(origin=number, info=FloatInfo(width=app_width), bits=bits)
+    if info.bits is not None and info.bits < app_width:
+        return Scalar.bad(number, issues.TooFewBits(info.bits, app_width))
+    return Scalar(
+        origin=number, info=FloatInfo(width=app_width), bits_override=info.bits
+    )
 
 
 def _compressed_float(
@@ -219,9 +218,8 @@ def _compressed_float(
         values = min(values, 4294967040.0)
     steps = math.ceil(values)
     needed = steps.bit_length()
-    bits = needed if info.bits is None else info.bits
-    if bits < needed:
-        return Scalar.bad(number, issues.TooFewBits(bits, needed))
+    if info.bits is not None and info.bits < needed:
+        return Scalar.bad(number, issues.TooFewBits(info.bits, needed))
     return Scalar(
         origin=number,
         info=CompressedFloatInfo(
@@ -231,7 +229,7 @@ def _compressed_float(
             resolution=f_step,
             steps=steps,
         ),
-        bits=bits,
+        bits_override=info.bits,
     )
 
 

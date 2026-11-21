@@ -84,15 +84,16 @@ type Info = IntegerInfo | FloatInfo | CompressedFloatInfo | BoolInfo
 
 class Scalar(_IrType):
     info: Info
-    bits: int
+    bits_override: int | None = None
 
     def __post_init__(self) -> None:
-        assert self.card <= 1 << self.bits
+        bits = self.bits_override
+        assert bits is None or self.card <= 1 << bits
 
     @classmethod
     def bad(cls, origin: _ModelNode, issue: Issue) -> Scalar:
         stand_in = IntegerInfo(min=0, max=255, step=1, app_type="u8")
-        return cls(origin=origin, issues=[issue], info=stand_in, bits=8)
+        return cls(origin=origin, issues=[issue], info=stand_in)
 
     @property
     def card(self) -> int:
