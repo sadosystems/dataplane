@@ -79,7 +79,22 @@ class BoolInfo:
         return 2
 
 
-type Info = IntegerInfo | FloatInfo | CompressedFloatInfo | BoolInfo
+@dataclass(frozen=True)
+class EnumVariant:
+    name: str
+    value: int
+
+
+@dataclass(frozen=True, kw_only=True)
+class EnumInfo:
+    variants: tuple[EnumVariant, ...]
+
+    @property
+    def card(self) -> int:
+        return len(self.variants)
+
+
+type Info = IntegerInfo | FloatInfo | CompressedFloatInfo | BoolInfo | EnumInfo
 
 
 class Scalar(_IrType):
