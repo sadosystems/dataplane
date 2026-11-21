@@ -1,3 +1,5 @@
+import inspect
+import linecache
 import sys
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -39,16 +41,39 @@ type AppType = Literal[
 
 @dataclass(frozen=True)
 class CodeLocation:
-    """Where the user created a model node."""
+    """Where the user created a model node: the span of the call expression.
+
+    Lines are 1-based. Columns are 0-based UTF-8 byte offsets, as Python
+    reports them; end_col is exclusive. If Python has no column data,
+    the span is the full line.
+    """
 
     file: str
     line: int
+    col: int
+    end_line: int
+    end_col: int
 
 
 def _location(skip: int) -> CodeLocation:
     """The location `skip` frames above the function that calls this one."""
     f = sys._getframe(skip + 1)
-    return CodeLocation(f.f_code.co_filename, f.f_lineno)
+    file = f.f_code.co_filename
+    pos = inspect.getframeinfo(f, context=0).positions
+    if pos is not None:
+        line, end_line = pos.lineno, pos.end_lineno
+        col, end_col = pos.col_offset, pos.end_col_offset
+        if (
+            line is not None
+            and end_line is not None
+            and col is not None
+            and end_col is not None
+        ):
+            return CodeLocation(file, line, col, end_line, end_col)
+    line = f.f_lineno or 0
+    text = linecache.getline(file, line).rstrip()
+    col = len(text.encode()) - len(text.lstrip().encode())
+    return CodeLocation(file, line, col, line, len(text.encode()))
 
 
 def _init_caller() -> CodeLocation:

@@ -17,6 +17,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from types import ModuleType
 
+from dataplane import diagnostic
 from dataplane.codegen import gen
 from dataplane.model import Package, collect_types, packages_in
 
@@ -24,7 +25,7 @@ from dataplane.model import Package, collect_types, packages_in
 def _load(path: Path) -> ModuleType:
     spec = importlib.util.spec_from_file_location(path.stem, path)
     if spec is None or spec.loader is None:
-        sys.exit(f"dataplane: can't load {path}")
+        diagnostic.fatal(f"can't load `{path}`")
     module = importlib.util.module_from_spec(spec)
     sys.modules[path.stem] = module
     sys.path.insert(0, str(path.parent))
@@ -37,21 +38,33 @@ def _find_package(module: ModuleType, name: str | None) -> Package:
     if name is not None:
         packages = [p for p in packages if p.name == name]
         if not packages:
-            sys.exit(f"dataplane: {module.__name__} has no Package named {name!r}")
-    if len(packages) != 1:
-        found = ", ".join(p.name for p in packages) or "none"
-        sys.exit(
-            f"dataplane: {module.__name__} must have exactly 1 Package (found: {found}); choose one with FILE:NAME"
+            diagnostic.fatal(
+                f"no Package named `{name}` in `{module.__name__}`",
+                helps=[_choose_help(module.__name__)],
+            )
+    if not packages:
+        diagnostic.fatal(
+            f"no Package in `{module.__name__}`",
+            helps=['make one with `Package(name="...")`'],
+        )
+    if len(packages) > 1:
+        diagnostic.fatal(
+            f"{len(packages)} Packages in `{module.__name__}`; choose one",
+            helps=[_choose_help(module.__name__)],
         )
     return packages[0]
+
+
+def _choose_help(module_name: str) -> str:
+    names = ", ".join(f"`{p.name}`" for p in packages_in(module_name)) or "none"
+    return f"use FILE.py:NAME; the Packages are {names}"
 
 
 def _report_issues(package: Package) -> int:
     count = 0
     for name, node in collect_types(package).items():
         for issue in node._issues:
-            at = node._at
-            print(f"{at.file}:{at.line}: {name}: {issue.describe()}", file=sys.stderr)
+            diagnostic.error(issue.describe(), node._at, label=f"in `{name}`")
             count += 1
     return count
 
@@ -62,10 +75,13 @@ def _cmd_gen(target: str) -> None:
         file, _, name = target.rpartition(":")
     path = Path(file).resolve()
     if not path.is_file():
-        sys.exit(f"dataplane: no file {file}")
+        diagnostic.fatal(f"no file `{file}`")
     package = _find_package(_load(path), name)
-    if _report_issues(package):
-        sys.exit(1)
+    if count := _report_issues(package):
+        s = "" if count == 1 else "s"
+        diagnostic.fatal(
+            f"could not generate `{package.name}` due to {count} previous error{s}"
+        )
     sys.stdout.write(gen(package))
 
 
