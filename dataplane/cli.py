@@ -13,6 +13,7 @@ use file.py:package_name if the file has more than one package
 import argparse
 import importlib.util
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from types import ModuleType
 
@@ -68,7 +69,7 @@ def _cmd_gen(target: str) -> None:
     sys.stdout.write(gen(package))
 
 
-def main(argv: list[str] | None = None) -> None:
+def run(argv: Sequence[str]) -> None:
     parser = argparse.ArgumentParser(prog="dataplane")
     commands = parser.add_subparsers(dest="command", required=True)
     gen_parser = commands.add_parser("gen", help="check a package and generate code")
@@ -77,6 +78,10 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
     _cmd_gen(args.target)
+
+
+def main() -> None:
+    run(sys.argv[1:])
 
 
 if __name__ == "__main__":
