@@ -1,6 +1,6 @@
 from typing import get_args
 
-from dataplane.model import DataPlaneType, _Type  # pyright: ignore[reportPrivateUsage]
+from dataplane.model import DataPlaneType, _Type
 
 
 def test_type_union_is_complete():

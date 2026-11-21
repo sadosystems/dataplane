@@ -12,10 +12,13 @@ build-backend = "hatchling.build"
 
 [dependency-groups]
 dev = [
-    "pyright>=1.1.414",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
+    "ty>=0.0.107",
 ]
+
+[tool.ty.rules]
+all = "error"
 
 [tool.pytest]
 python_files = ["test_*.py", "docs/*.py"]
@@ -23,6 +26,3 @@ addopts = ["--import-mode=importlib"]
 
 [project.scripts]
 dataplane = "dataplane.cli:main"
-
-[tool.pyright]
-typeCheckingMode = "strict"

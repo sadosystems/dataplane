@@ -47,8 +47,8 @@ def _find_package(module: ModuleType, name: str | None) -> Package:
 def _report_issues(package: Package) -> int:
     count = 0
     for name, node in collect_types(package).items():
-        for issue in node._issues:  # pyright: ignore[reportPrivateUsage]
-            at = node._at  # pyright: ignore[reportPrivateUsage]
+        for issue in node._issues:
+            at = node._at
             print(f"{at.file}:{at.line}: {name}: {issue.describe()}", file=sys.stderr)
             count += 1
     return count

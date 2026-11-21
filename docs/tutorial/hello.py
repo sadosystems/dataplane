@@ -20,4 +20,4 @@ def test_bad_type():
     wide = Number.of("u129")
     # endregion
     assert wide.borked()
-    assert len(wide._issues) == 1  # pyright: ignore[reportPrivateUsage]
+    assert len(wide._issues) == 1

@@ -55,19 +55,19 @@ def regions(path: Path) -> dict[str, str]:
     start = 0
     for n, line in enumerate(path.read_text().splitlines(), 1):
         if m := re.fullmatch(rf"\s*{c} region: (\S+)\s*", line):
-            if name:
+            if name is not None:
                 fail(f"{path.relative_to(ROOT)}:{n}: region {m[1]} starts inside region {name}")
-            name, lines, start = m[1], [], n
+            name, lines, start = str(m[1]), list[str](), n
         elif re.fullmatch(rf"\s*{c} endregion\s*", line):
-            if not name:
+            if name is None:
                 fail(f"{path.relative_to(ROOT)}:{n}: endregion without region")
             if name in found:
                 fail(f"{path.relative_to(ROOT)}:{start}: duplicate region {name}")
             found[name] = textwrap.dedent("\n".join(lines)).strip("\n")
             name = None
-        elif name:
+        elif name is not None:
             lines.append(line)
-    if name:
+    if name is not None:
         fail(f"{path.relative_to(ROOT)}:{start}: region {name} is not closed")
     return found
 

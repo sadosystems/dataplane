@@ -5,7 +5,7 @@ import sys
 
 checks = [
     ["-m", "ruff", "check", "--fix", "--exit-non-zero-on-fix"],
-    ["-m", "pyright"],
+    ["-m", "ty", "check"],
     ["tools/render_tutorial_markdown.py", "--check-stale"],
     ["-m", "pytest", "-q"],
 ]

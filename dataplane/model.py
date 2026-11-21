@@ -37,7 +37,7 @@ class CodeLocation:
 
 def _location(skip: int) -> CodeLocation:
     """The location `skip` frames above the function that calls this one."""
-    f = sys._getframe(skip + 1) # pyright: ignore[reportPrivateUsage]
+    f = sys._getframe(skip + 1)
     return CodeLocation(f.f_code.co_filename, f.f_lineno)
 
 
@@ -73,7 +73,7 @@ class _ModelNode:
 
 def _init_caller_module() -> str:
     # Called by the dataclass __init__, so 2 frames up is the user's module.
-    return sys._getframe(2).f_globals["__name__"] # pyright: ignore[reportPrivateUsage]
+    return str(sys._getframe(2).f_globals["__name__"])
 
 
 class Package(_ModelNode):
@@ -92,7 +92,7 @@ def packages_in(module_name: str) -> list[Package]:
 
 
 def collect_types(package: Package) -> dict[str, _Type]:
-    module = sys.modules[package._module] # pyright: ignore[reportPrivateUsage]
+    module = sys.modules[package._module]
     return {name: value for name, value in vars(module).items() if isinstance(value, _Type)}
 
 
