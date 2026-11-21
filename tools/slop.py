@@ -1,10 +1,4 @@
-"""Find the files that match a pattern in a .slop file (SLOP_FILES).
-
-A .slop file can be in any directory and works like a .gitignore file:
-its patterns are relative to its own directory, and a file in a deeper
-directory can override (or "!"-negate) a pattern from a higher one.
-Git does the matching, so the patterns have exactly the .gitignore meaning.
-"""
+"""Find the files that match a pattern in a .slop file (SLOP_FILES)."""
 
 from pathlib import Path
 
