@@ -16,24 +16,9 @@ from uuid import uuid4
 
 from plumbum import TF, local
 
-from tools.slop import SLOP_FILES
+from tools.fix_check import check, fix
 
 git = local["git"]
-
-ruff_excluded_files = ",".join(SLOP_FILES)
-ty_excluded_files = [f"--exclude={f}" for f in SLOP_FILES]
-
-fixes = [
-    local["fix"],  # our custom fixes
-    local["ruff"]["check", "--fix", "--extend-exclude", ruff_excluded_files],
-    local["ruff"]["format", "--extend-exclude", ruff_excluded_files],
-]
-
-checks = [
-    local["ty"]["check"][ty_excluded_files],
-    local["render-tutorial"]["--check-stale"],
-    local["pytest"]["-q"],
-]
 
 
 def main() -> None:
@@ -49,14 +34,12 @@ def main() -> None:
         git("checkout", "--", ".")
 
     try:
-        for fix in fixes:
-            fix.run_fg()
+        fix()
         fixed = git("diff", "--name-only")
         if fixed:
             git("add", "--update")
             print("Fixed and staged:", *fixed.split(), sep="\n  ", flush=True)
-        for cmd in checks:
-            cmd.run_fg()
+        check()
     finally:
         if unstaged and not git["apply", patch_file] & TF:
             # A fix changed lines that you have unstaged edits to: undo the fixes.

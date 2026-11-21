@@ -1,5 +1,5 @@
 """Custom fixes.
-`uv run fix` runs all of them.
+`uv run custom-fix` runs all of them. `uv run fix` runs these and the ruff fixes.
 """
 
 import re
