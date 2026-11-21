@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Literal
 
-from dataplane import issues
+from dataplane import issues, model
 from dataplane.dataplane_ir import (
     CompressedFloatInfo,
     EnumInfo,
@@ -18,7 +18,6 @@ from dataplane.dataplane_ir import (
     IntegerInfo,
     Scalar,
 )
-from dataplane.model import AUTO, AppType, Auto, Enum, Exact, Number
 
 
 class _Bad(Exception):
@@ -37,10 +36,10 @@ class NumberInfo:
     step: Fraction | None = None
     bits: int | None = None
     signed: bool | None = None
-    app_type: AppType | None = None
+    app_type: model.AppType | None = None
 
 
-def _exact(value: Exact) -> Fraction:
+def _exact(value: model.Exact) -> Fraction:
     # A float means its shortest decimal form, so 0.1 is exactly 1/10.
     match value:
         case float():
@@ -49,7 +48,7 @@ def _exact(value: Exact) -> Fraction:
             return Fraction(value)
 
 
-def number_info(number: Number) -> NumberInfo:
+def number_info(number: model.Number) -> NumberInfo:
     """User authored number info"""
     info = NumberInfo()
     if number._from is not None:
@@ -102,7 +101,7 @@ def _int_range(bits: int, signed: bool) -> tuple[int, int]:
     return 0, (1 << bits) - 1
 
 
-def resolve_number(number: Number) -> Scalar:
+def resolve_number(number: model.Number) -> Scalar:
     """Resolve a Number to a Scalar. If it fails, the Scalar is Scalar.bad."""
     try:
         info = number_info(number)
@@ -113,7 +112,7 @@ def resolve_number(number: Number) -> Scalar:
         return Scalar.bad(number, bad.issue)
 
 
-def _resolve_integer(number: Number, info: NumberInfo) -> Scalar:
+def _resolve_integer(number: model.Number, info: NumberInfo) -> Scalar:
     if info.step is None:
         info.step = Fraction(1)
     if info.app_type is not None:
@@ -179,7 +178,7 @@ def _fits(app_type: IntAppType, lo: Fraction, hi: Fraction) -> bool:
     return a_lo <= lo and hi <= a_hi
 
 
-def _resolve_float(number: Number, info: NumberInfo) -> Scalar:
+def _resolve_float(number: model.Number, info: NumberInfo) -> Scalar:
     assert info.app_type in ("f32", "f64")
 
     if (info.min, info.max, info.step) == (None, None, None):
@@ -191,7 +190,7 @@ def _resolve_float(number: Number, info: NumberInfo) -> Scalar:
     raise _Bad(issues.PartialFloatRange(number))
 
 
-def _float(number: Number, info: NumberInfo) -> Scalar:
+def _float(number: model.Number, info: NumberInfo) -> Scalar:
     """A full-width float: the raw IEEE bits."""
     app_width = 32 if info.app_type == "f32" else 64
     if info.bits is not None and info.bits < app_width:
@@ -202,7 +201,7 @@ def _float(number: Number, info: NumberInfo) -> Scalar:
 
 
 def _compressed_float(
-    number: Number, info: NumberInfo, lo: Fraction, hi: Fraction, step: Fraction
+    number: model.Number, info: NumberInfo, lo: Fraction, hi: Fraction, step: Fraction
 ) -> Scalar:
     """Schema's compressed float: steps = ceil((hi - lo) / step), computed in
     the float of the app type."""
@@ -250,16 +249,16 @@ def _to_float(value: Fraction, width: Literal[32, 64]) -> float:
 # --- Enum ---
 
 
-def normalize_enum_variants(enum: Enum) -> list[tuple[str, int | Auto]]:
+def normalize_enum_variants(enum: model.Enum) -> list[tuple[str, int | model.Auto]]:
     """The variants as (name, value) pairs, in order. Names alone are AUTO."""
     match enum.variants:
         case list() as names:
-            return [(name, AUTO) for name in names]
+            return [(name, model.AUTO) for name in names]
         case dict() as values:
             return list(values.items())
 
 
-def resolve_enum(enum: Enum) -> Scalar:
+def resolve_enum(enum: model.Enum) -> Scalar:
     try:
         variants = _enum_variants(enum)
         _check_variant_names(variants)
@@ -271,7 +270,7 @@ def resolve_enum(enum: Enum) -> Scalar:
     return Scalar(origin=enum, info=EnumInfo(variants=variants))
 
 
-def _enum_variants(enum: Enum) -> list[tuple[str, int | Auto]]:
+def _enum_variants(enum: model.Enum) -> list[tuple[str, int | model.Auto]]:
     if enum._mixed_names:
         raise _Bad(issues.MixedEnumArgs(enum))
     variants = normalize_enum_variants(enum)
@@ -280,7 +279,7 @@ def _enum_variants(enum: Enum) -> list[tuple[str, int | Auto]]:
     return variants
 
 
-def _check_variant_names(variants: list[tuple[str, int | Auto]]) -> None:
+def _check_variant_names(variants: list[tuple[str, int | model.Auto]]) -> None:
     seen: set[str] = set()
     for name, _ in variants:
         if name in seen:
@@ -289,7 +288,7 @@ def _check_variant_names(variants: list[tuple[str, int | Auto]]) -> None:
 
 
 def _resolve_variants(
-    enum: Enum, variants: list[tuple[str, int | Auto]]
+    enum: model.Enum, variants: list[tuple[str, int | model.Auto]]
 ) -> dict[str, int]:
     resolved: dict[str, int] = {}
     next_num = 0
@@ -297,7 +296,7 @@ def _resolve_variants(
         match n:
             case int():
                 resolved_num = n
-            case Auto():
+            case model.Auto():
                 resolved_num = next_num
 
         if resolved_num in resolved.values():
