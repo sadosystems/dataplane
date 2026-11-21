@@ -18,7 +18,7 @@ type IntAppType = Literal[
 
 @dataclass_transform(kw_only_default=True, frozen_default=True)
 @dataclass(frozen=True, kw_only=True)
-class _IrType:
+class _IrNode:
     """Base of every IR node.
 
     origin: the model node that this node came from. Its _at is the location.
@@ -36,6 +36,10 @@ class _IrType:
 
     def borked(self) -> bool:
         return bool(self.issues)
+
+
+class _IrType(_IrNode):
+    """Base of every IR type."""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -172,14 +176,12 @@ class Sum(_IrType):
 type IrType = Scalar | Product | Vector | Sum
 
 
-@dataclass(frozen=True, kw_only=True)
-class IrPdu:
-    origin: ProtocolDataUnit
+class IrPdu(_IrNode):
+    origin: ProtocolDataUnit = field(compare=False, hash=False, repr=False)
 
 
-@dataclass(frozen=True, kw_only=True)
-class IrPackage:
-    origin: Package
+class IrPackage(_IrNode):
+    origin: Package = field(compare=False, hash=False, repr=False)
     types: dict[str, IrType]
     pdus: dict[str, IrPdu]
 
