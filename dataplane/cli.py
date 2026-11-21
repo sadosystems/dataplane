@@ -17,10 +17,10 @@ from collections.abc import Sequence
 from pathlib import Path
 from types import ModuleType
 
-from dataplane import diagnostic
 from dataplane.codegen import gen
 from dataplane.lower import resolve_enum, resolve_number
 from dataplane.model import Enum, Number, Package, collect_types, packages_in
+from dataplane.utils import diagnostic
 
 
 def _load(path: Path) -> ModuleType:
