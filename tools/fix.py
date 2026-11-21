@@ -1,13 +1,13 @@
 """Custom fixes.
-`uv run fix` runs all of them. It exits with 1 if a fix changed a file.
+`uv run fix` runs all of them.
 """
 
 import re
-import sys
 from pathlib import Path
+from typing import get_args
 
 import dataplane.model
-from dataplane.model import _Type
+from dataplane.model import DataPlaneType, _Type
 
 
 def all_subclasses(cls: type) -> list[type]:
@@ -19,37 +19,23 @@ def all_subclasses(cls: type) -> list[type]:
     return found
 
 
-def fix_dataplane_type_union() -> bool:
+def fix_dataplane_type_union() -> None:
     """Ensure DataPlaneType is the union of all _Type subclasses."""
+    subclasses = all_subclasses(_Type)
+    if set(get_args(DataPlaneType.__value__)) == set(subclasses):
+        return
+
     path = Path(dataplane.model.__file__)
-    names = [t.__name__ for t in all_subclasses(_Type)]
+    names = [t.__name__ for t in subclasses]
     union_new = "type DataPlaneType = " + " | ".join(names)
     pattern = re.compile(r"^type DataPlaneType = (\([^)]*\)|.*)$", re.MULTILINE)
     union_old = path.read_text()
 
-    matches = pattern.findall(union_old)
-    assert len(matches) == 1, f"{path}: found {len(matches)} DataPlaneType lines"
+    new, n = pattern.subn(union_new, union_old)
+    assert n == 1, f"Found {n} DataPlaneType lines, expected 1"
 
-    # Compare names, not text, so that the formatter's line wrapping is not a change.
-    current = {name.strip() for name in matches[0].strip("()").split("|")}
-    if current == set(names):
-        return False
-
-    path.write_text(pattern.sub(union_new, union_old))
-    print(f"fixed: DataPlaneType in {path}")
-    return True
-
-
-FIXES = [
-    fix_dataplane_type_union,
-]
+    path.write_text(new)
 
 
 def main() -> None:
-    changed = [fix() for fix in FIXES]
-    if any(changed):
-        sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()
+    fix_dataplane_type_union()
