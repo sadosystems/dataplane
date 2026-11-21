@@ -17,6 +17,7 @@ from dataplane.dataplane_ir import (
     FloatInfo,
     IntAppType,
     IntegerInfo,
+    IrPackage,
     IrType,
     Scalar,
 )
@@ -26,6 +27,14 @@ class _Bad(Exception):
     def __init__(self, issue: issues.Issue):
         super().__init__(issue)
         self.issue = issue
+
+
+def lower(package: model.Package) -> IrPackage:
+    """Lower every type in the package."""
+    types = model.collect_types(package)
+    return IrPackage(
+        origin=package, types={name: resolve(t) for name, t in types.items()}
+    )
 
 
 def resolve(t: model.DataPlaneType) -> IrType:

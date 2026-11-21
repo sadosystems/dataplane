@@ -1,8 +1,8 @@
-"""Code generation backends."""
+"""Code generation backends. They read only the IR."""
 
-from dataplane.model import Package
+from dataplane.dataplane_ir import IrPackage
 
 
-def gen(package: Package) -> str:
+def gen(package: IrPackage) -> str:
     """Generate code for a package. Nothing is generated yet."""
     return ""

@@ -18,8 +18,9 @@ from pathlib import Path
 from types import ModuleType
 
 from dataplane.codegen import gen
-from dataplane.lower import resolve
-from dataplane.model import Package, collect_types, packages_in
+from dataplane.dataplane_ir import IrPackage
+from dataplane.lower import lower
+from dataplane.model import Package, packages_in
 from dataplane.utils import diagnostic
 
 
@@ -61,17 +62,16 @@ def _choose_help(module_name: str) -> str:
     return f"use FILE.py:NAME; the Packages are {names}"
 
 
-def _report_issues(package: Package) -> int:
+def _report_issues(package: IrPackage) -> int:
     count = 0
-    for name, node in collect_types(package).items():
-        ir = resolve(node)
+    for name, ir in package.types.items():
         for issue in ir.issues:
             diagnostic.error(issue.describe(), ir.origin._at, label=f"in `{name}`")
             count += 1
     return count
 
 
-def _exit_if_issues(package: Package) -> None:
+def _exit_if_issues(package: IrPackage) -> None:
     """Report every issue in the package. If there are any, exit."""
     count = _report_issues(package)
     if not count:
@@ -89,7 +89,7 @@ def _cmd_gen(target: str) -> None:
     path = Path(file).resolve()
     if not path.is_file():
         diagnostic.fatal(f"no file `{file}`")
-    package = _find_package(_load(path), name)
+    package = lower(_find_package(_load(path), name))
     _exit_if_issues(package)
     sys.stdout.write(gen(package))
 
