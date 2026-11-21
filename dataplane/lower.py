@@ -1,5 +1,7 @@
 """Lowering: build the IR from the model."""
 
+# TODO: deslop. this file is about half slop.
+
 import math
 import struct
 from dataclasses import dataclass
