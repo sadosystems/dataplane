@@ -6,6 +6,8 @@ changes. Unstaged changes are saved as a patch in .git/ while the hook runs, and
 are put back at the end. Untracked files stay where they are.
 
 Fixes are staged, so they go into the commit.
+
+this file is half slop
 """
 
 import sys
@@ -32,6 +34,9 @@ checks = [
     local["pytest"]["-q"],
 ]
 
+if git["diff", "--cached", "--quiet"] & TF:
+    sys.exit(0)  # nothing staged: git will say there is nothing to commit
+
 staged_tree = git("write-tree").strip()
 unstaged = git("diff", "--binary")
 git_dir = Path(git("rev-parse", "--git-dir").strip())
@@ -56,5 +61,5 @@ finally:
         git("checkout", "--", ".")
         git("apply", patch_file)
         patch_file.unlink()
-        sys.exit("A fix touched lines with unstaged edits; fixes undone. Stage them.")
+        sys.exit("Fixes clash with unstaged edits and were undone. Stage them.")
     patch_file.unlink(missing_ok=True)
