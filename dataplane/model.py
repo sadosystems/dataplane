@@ -193,12 +193,29 @@ class Number(_Type):
         return cls(_issues=[issue], _at=at)
 
 
+f32 = Number(app_type="f32")
+f64 = Number(app_type="f64")
+u8 = Number(app_type="u8")
+u16 = Number(app_type="u16")
+u32 = Number(app_type="u32")
+u64 = Number(app_type="u64")
+u128 = Number(app_type="u128")
+i8 = Number(app_type="i8")
+i16 = Number(app_type="i16")
+i32 = Number(app_type="i32")
+i64 = Number(app_type="i64")
+i128 = Number(app_type="i128")
+
+
 class Bool(_Type):
     """True or False. 1 bit on the wire."""
 
 
-# class Enum(_Type):
-#     ...
+class Enum(_Type):
+    """Classic Enum"""
+
+    variants: list[_Type]
+
 
 # class Bytes(_Type):
 #     ...
@@ -222,7 +239,7 @@ class Bool(_Type):
 # class Map(_Type):
 #     ...
 
-# Well Known Types
+# --- Well Known Types ---
 
 # types of tagged Union
 
@@ -234,7 +251,7 @@ class Bool(_Type):
 
 # TimeStamp
 
-type DataPlaneType = Number | Bool
+type DataPlaneType = Number | Bool | Enum
 
 # --- Network stuff ---
 
