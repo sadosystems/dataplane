@@ -56,27 +56,26 @@ def _init_caller() -> CodeLocation:
     return _location(2)
 
 
-@dataclass_transform(kw_only_default=True, frozen_default=True)
-@dataclass(frozen=True, kw_only=True)
+@dataclass_transform(kw_only_default=True, frozen_default=True, eq_default=False)
+@dataclass(frozen=True, kw_only=True, eq=False)
 class _ModelNode:
     """Base of every model node. Subclasses become frozen, keyword-only dataclasses.
 
+    eq=False: equality is identity, so 2 types with the same fields are different types.
+
     _issues: problems with this node, from construction or from analysis.
-    A node with issues is poisoned. The list is mutable, but it isn't part of
-    equality or the hash.
+    A node with issues is poisoned.
 
     _at: where the user created the node. Set automatically; a constructor
     function such as Number.of passes its own caller's location.
     """
 
-    _issues: list[Issue] = field(default_factory=list[Issue], compare=False, hash=False)
-    _at: CodeLocation = field(
-        default_factory=_init_caller, compare=False, hash=False, repr=False
-    )
+    _issues: list[Issue] = field(default_factory=list[Issue])
+    _at: CodeLocation = field(default_factory=_init_caller, repr=False)
 
     def __init_subclass__(cls, **kwargs: Any):
         super().__init_subclass__(**kwargs)
-        dataclass(frozen=True, kw_only=True)(cls)
+        dataclass(frozen=True, kw_only=True, eq=False)(cls)
 
     def borked(self) -> bool:
         return bool(self._issues)
@@ -92,9 +91,7 @@ def _init_caller_module() -> str:
 
 class Package(_ModelNode):
     name: str
-    _module: str = field(
-        default_factory=_init_caller_module, compare=False, hash=False, repr=False
-    )
+    _module: str = field(default_factory=_init_caller_module, repr=False)
 
     def __post_init__(self) -> None:
         _PACKAGES.setdefault(self._module, []).append(self)
