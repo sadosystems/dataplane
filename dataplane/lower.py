@@ -34,10 +34,14 @@ type Resolved = dict[model.DataPlaneType, IrType]
 
 
 def lower(package: model.Package) -> IrPackage:
-    """Lower every type in the package."""
+    """
+    Lower every type in the package.
+    first desugaring / type resolution
+    second determine layout for PDUs
+    """
     resolved: Resolved = {}
     types: dict[str, IrType] = {}
-    for name, t in model.collect_types(package).items():
+    for name, t in package.collect().items():
         types[name] = resolve(t, resolved)
     return IrPackage(origin=package, types=types)
 

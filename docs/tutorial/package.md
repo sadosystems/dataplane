@@ -22,9 +22,7 @@ Each type gets its name from its variable:
 
 <!-- snippet: docs/tutorial/package.py#collect -->
 ```python
-from dataplane.model import collect_types
-
-types = collect_types(ships)
+types = ships.collect()
 ```
 <!-- /snippet -->
 

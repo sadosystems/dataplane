@@ -9,11 +9,9 @@ docked = Bool()
 # endregion
 
 
-def test_collect_types():
+def test_collect():
     # region: collect
-    from dataplane.model import collect_types
-
-    types = collect_types(ships)
+    types = ships.collect()
     # endregion
     assert list(types) == ["health", "fuel", "docked"]
     assert types["health"] is health
