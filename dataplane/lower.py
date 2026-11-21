@@ -16,21 +16,21 @@ from dataplane.dataplane_ir import (
     IntegerInfo,
     Scalar,
 )
-from dataplane.model import AppType, Exact, Number, Option
+from dataplane.model import AppType, Exact, Number
 
 # --- Number ---
 
 
 @dataclass(kw_only=True)
 class NumberInfo:
-    min: Option[Fraction] = None
-    max: Option[Fraction] = None
-    step: Option[Fraction] = None
-    bits: Option[int] = None
-    signed: Option[bool] = None
-    app_type: Option[AppType] = None
+    min: Fraction | None = None
+    max: Fraction | None = None
+    step: Fraction | None = None
+    bits: int | None = None
+    signed: bool | None = None
+    app_type: AppType | None = None
 
-    issue: Option[issues.Issue] = None
+    issue: issues.Issue | None = None
 
     def is_float(self) -> bool:
         return self.app_type in ("f32", "f64")

@@ -10,8 +10,6 @@ from typing import Any, Literal, dataclass_transform, final, overload, override
 # inf and nan are illegal.
 type Exact = int | float | Fraction
 
-type Option[T] = T | None
-
 type AppType = Literal[
     "u8",
     "u16",
@@ -125,14 +123,14 @@ class _Type(_ModelNode):
 class Number(_Type):
     """A number."""
 
-    min: Option[Exact] = None
-    max: Option[Exact] = None
-    step: Option[Exact] = None
-    bits: Option[int] = None
-    signed: Option[bool] = None
-    app_type: Option[AppType] = None
+    min: Exact | None = None
+    max: Exact | None = None
+    step: Exact | None = None
+    bits: int | None = None
+    signed: bool | None = None
+    app_type: AppType | None = None
 
-    _from: Option[str] = None
+    _from: str | None = None
 
     @classmethod
     def of(cls, name: str) -> Number:
