@@ -7,7 +7,8 @@ Edit the rules below to change what counts as prose.
 
 Sort prose into buckets: unsorted, slop or human. A bucket is stored by the hash of the
 text, so an edited piece of prose goes back to unsorted. The buckets and the excluded
-directories are in tools/prose_state.json.
+directories are in tools/prose_state.json. On launch, the unsorted prose of the files
+in .slop files (SLOP_FILES) goes into the slop bucket.
 """
 
 import ast
@@ -26,6 +27,8 @@ from dataclasses import asdict, dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+
+from tools.slop import SLOP_FILES
 
 ROOT = Path(__file__).resolve().parent.parent
 PORT = 8765
@@ -316,6 +319,22 @@ def set_bucket(hashes: list[str], bucket: str) -> str | None:
             state["buckets"][h] = bucket
     save_state(state)
     return None
+
+
+def bucket_slop_files() -> None:
+    state = load_state()
+    buckets: dict[str, str] = state["buckets"]
+    scanned = set(files())
+    added = 0
+    for path in SLOP_FILES:
+        if path not in scanned:
+            continue
+        for s in scan_file(path):
+            if s.verdict == "prose" and s.hash not in buckets:
+                buckets[s.hash] = "slop"
+                added += 1
+    if added:
+        save_state(state)
 
 
 def set_exclude(path: str, on: bool) -> str | None:
