@@ -6,6 +6,7 @@ I want the general form of type niching / radix encoding
 we follow hintjens cheap / nasty split: schema evolution is for chumps
 instead of schema evolution, control messages off the data plane can cordinate getting to the same schema, a version header in every PDU (seperate from PDU id) (or something like that)
 
-unbounded collections should never exist ever, we are all about static allocation and costant work.
+unbounded collections should never exist ever. everything should work with static allocation.
+Ideally aiming for costant work.
 
 A PDUs size is bounded but not fixed. TUs on the wire do not pad out to the largest variant.
