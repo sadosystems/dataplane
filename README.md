@@ -1,3 +1,7 @@
+
+<img width="4800" height="3201" alt="100_full_frame_4800_wear_pass" src="https://github.com/user-attachments/assets/b816d357-63f4-41aa-8b31-6d4648efd491" />
+
+
 # Conclusions
 always LE, just pretend BE doesnt exist (sorry uh powerpc?).
 We dont actually NEED floats.
