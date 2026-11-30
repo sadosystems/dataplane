@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./dark.png">
-  <img width="75%" alt="102_full_frame_4800_new_eth_jacks_alpha_crop" src="https://github.com/user-attachments/assets/9bfc6fc5-3cfb-4476-9d37-71b5673a981e" />
+  <img width="60%" alt="102_full_frame_4800_new_eth_jacks_alpha_crop" src="https://github.com/user-attachments/assets/74eabf3c-28e3-44f2-96d5-e823ec5dcb55" />
 </picture>
 </p>
 
