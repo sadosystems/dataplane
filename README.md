@@ -1,6 +1,10 @@
+<p align="center">
 
-<img width="4800" height="3201" alt="100_full_frame_4800_wear_pass" src="https://github.com/user-attachments/assets/b816d357-63f4-41aa-8b31-6d4648efd491" />
-
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./dark.png">
+  <img width="85%" alt="102_full_frame_4800_new_eth_jacks_alpha_crop" src="https://github.com/user-attachments/assets/9bfc6fc5-3cfb-4476-9d37-71b5673a981e" />
+</picture>
+</p>
 
 # Conclusions
 always LE, just pretend BE doesnt exist (sorry uh powerpc?).
