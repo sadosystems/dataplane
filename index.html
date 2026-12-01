@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dataplane assembly</title>
 <style>
-  @font-face { font-family: "Output Sans VF"; src: url(fonts/OutputSansVariable-VF-Testing.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }      /* the variable cut: weight 100-900, slant 0-8 */
+  @font-face { font-family: "Output Sans VF"; src: url(fonts/OutputSansVariable-VF-Testing.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }      /* the variable cut: weight 100-900, slant 0-8 */
   @font-face { font-family: "Output Sans"; src: url(fonts/OutputSans-Regular-Testing.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
   @font-face { font-family: "Output Sans"; src: url(fonts/OutputSans-Italic-Testing.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
   @font-face { font-family: "Output Sans"; src: url(fonts/OutputSans-Bold-Testing.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
@@ -24,13 +24,15 @@
   #foot .gh { display: inline-block; vertical-align: -0.2em; margin-right: 0.45em; }
   /* the footer, set out as djr.com's is: a 64rem block of three equal columns (one column below 48rem), 0.75rem type on a 1.5rem line with
      0.025em tracking, light for the links and medium capitals for the headings; on the top bar's grey, links in Wikipedia's dark-mode blue */
-  #foot { background: #1e1e1e; color: #fff; padding: 3rem 0; font: 300 0.825rem/1.35rem "Output Sans VF", "Output Sans", system-ui, sans-serif; letter-spacing: 0.01em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  #foot { background: #1e1e1e; color: #fff; padding: 3rem 0; font: 300 0.825rem/1.35rem "Output Sans VF", "Output Sans", system-ui, sans-serif; letter-spacing: 0.01em; font-style: normal; font-variation-settings: "slnt" 0; font-synthesis: none; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   /* the footer is a window onto the three-quarter render of the boards: greyscale, softened, and blended into the footer's grey with
      soft-light, behind the text and links */
   #foot { position: relative; z-index: 0; overflow: hidden; }
   #foot > * { position: relative; z-index: 1; }
-  #foot::before { content: ""; position: absolute; inset: 0; z-index: 0; background: url(readme-board.webp) 1% 54% / 53% auto no-repeat;
-                  filter: grayscale(1) brightness(1.35) contrast(0.67); opacity: 0.68; mix-blend-mode: soft-light; pointer-events: none; }
+  #foot::before { content: ""; position: absolute; inset: 0; z-index: 0; background: url(readme-board.webp) right -5rem top 72% / 35rem auto no-repeat;      /* a fixed size, pinned to the footer's right edge (running 5rem past it) at every width; the footer crops it */
+                  filter: grayscale(1) brightness(1.36) contrast(0.67) drop-shadow(0 0.4rem 1rem rgb(0 0 0 / 0.86)); opacity: 0.68; mix-blend-mode: soft-light; pointer-events: none; }
+  /* over the render, under the text: the footer's grey at the top edge, fading out going down, so the boards emerge from the grey */
+  #foot::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 42%; z-index: 0; background: linear-gradient(#1e1e1e, #1e1e1e00); pointer-events: none; }
   #foot > div { max-width: 50rem; margin: 0 auto; padding: 0 1rem; display: flex; flex-wrap: wrap; column-gap: 2rem; justify-content: space-between; }      /* three columns side by side at any width they fit (about 420px and up); below that they wrap, two and one */
   #foot section { margin-bottom: 1.5rem; }
   @media (min-width: 52rem) { #foot > div { padding: 0; } }
