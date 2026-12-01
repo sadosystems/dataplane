@@ -25,6 +25,12 @@
   /* the footer, set out as djr.com's is: a 64rem block of three equal columns (one column below 48rem), 0.75rem type on a 1.5rem line with
      0.025em tracking, light for the links and medium capitals for the headings; on the top bar's grey, links in Wikipedia's dark-mode blue */
   #foot { background: #1e1e1e; color: #fff; padding: 3rem 0; font: 300 0.825rem/1.35rem "Output Sans VF", "Output Sans", system-ui, sans-serif; letter-spacing: 0.01em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  /* phones only: the footer is a window onto the three-quarter render of the boards, in greyscale, darkened and multiplied into the
+     footer's grey, behind the text and links */
+  #foot { position: relative; z-index: 0; overflow: hidden; }
+  #foot > * { position: relative; z-index: 1; }
+  @media (max-width: 640px) { #foot::before { content: ""; position: absolute; inset: 0; z-index: 0; background: url(readme-board.webp) center / cover no-repeat;
+                                             filter: grayscale(1) brightness(0.75); mix-blend-mode: multiply; pointer-events: none; } }
   #foot > div { max-width: 50rem; margin: 0 auto; padding: 0 1rem; display: flex; flex-wrap: wrap; column-gap: 2rem; justify-content: space-between; }      /* three columns side by side at any width they fit (about 420px and up); below that they wrap, two and one */
   #foot section { margin-bottom: 1.5rem; }
   @media (min-width: 52rem) { #foot > div { padding: 0; } }
@@ -49,18 +55,13 @@
            top: calc(min(96vw, 900px) * -0.0222 + min(96vw, 900px) * 0.31327 - 0.65rem - 426 * var(--w)); overflow: visible; fill: #353535; }
   #hero { position: relative; width: 96cqw; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
   #below { width: 96cqw; padding-bottom: 6vh; }
-  #render { display: none; width: 100%; height: auto; margin-top: 2rem; }      /* the large three-quarter render: phones only, at the foot of the page */
   #panel { max-width: min(34em, 96vw - 3em); margin: 0 auto; }
   @container (min-width: 1375px) { figure { width: 855px; margin-top: -0.625rem; } #marks { position: relative; top: -0.95rem; } }      /* beside the bars, the board is 5% smaller */
   @container (max-width: 1374.9px) { #wires { display: block; } figure { margin-top: calc(min(96vw, 900px) * -0.0222); } #below #panel { max-width: calc(min(96vw, 900px) * 0.7937 - 2 * var(--barpad, 0px) - 3em); margin: 1.25rem auto 0; } #marks { max-width: calc(min(96vw, 900px) * 0.7937); margin-top: 1.25rem; } }
   /* phones only: the bars sit beside the board again, as in the wide layout, with the board at a little over half the width; the bars'
      own rules pass behind it, so the second set of rules is not needed */
   @container (max-width: 640px) { #hero { flex-wrap: nowrap; } #wires { display: none; } figure { width: 60.5cqw; margin-top: calc(60.5cqw * -0.0222); }
-    #marks { flex: 1 1 0; min-width: 0; max-width: none; margin-top: 0; } #below #panel { max-width: none; margin-top: 0.5rem; }
-    /* the render peeks out from behind the footer: only its top half shows, and it always rests on the footer's top edge */
-    #below { align-self: stretch; display: flex; flex-direction: column; padding-bottom: 0; }
-    #render { display: block; margin-top: auto; padding-top: 2rem; aspect-ratio: 1800 / 640; object-fit: cover; object-position: top; } }
-  @media (max-width: 640px) { main { grid-template-rows: auto 1fr; align-content: stretch; } }      /* (main is the query container, so its own phone rule has to be a media query) */
+    #marks { flex: 1 1 0; min-width: 0; max-width: none; margin-top: 0; } #below #panel { max-width: none; margin-top: 0.5rem; } }
   /* The panel's text is set on the bars' own grid. --u is one bar unit in px (set by fitBars); a bar is 284u from one to the next, and the
      text's line is a quarter of that, 71u, so every fourth baseline is a wordmark's baseline. Type sizes follow from the line: body at 2/3
      of it; the heading sized so its capitals are exactly one line tall. The margin is one line on the top and sides, and the first line of
@@ -139,7 +140,6 @@
 <p>You write the model in ordi&shy;nary Python, so there is no new schema lan&shy;guage to learn and AI agents already under&shy;stand it. When some&shy;thing is wrong, the errors point at the exact line, and you get all of them in one pass instead of one at a time. The <a href="#reference">ref&shy;er&shy;ence</a> cov&shy;ers every type, and the tuto&shy;rial takes you from an empty file to a work&shy;ing pack&shy;age in about ten min&shy;utes.</p>
 <p>Dataplane is young. Scalars and enums work today; structs, tagged unions and the Rust codec come next, and the <a href="#roadmap">roadmap</a> shows exactly what is done and what is not. It is open source, and help is wel&shy;come. If you sub&shy;mit a pull request that gets merged, <a href="https://github.com/sadosystems/dataplane/pulls">I will send you a sticker</a>.</p>
 </div></div>
-<img id="render" src="readme-board.webp" width="1800" height="1279" loading="lazy" alt="The assembled Dataplane boards, seen from a three-quarter angle">
 </div>
 </main>
 <footer id="foot"><div>
