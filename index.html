@@ -56,7 +56,11 @@
   /* phones only: the bars sit beside the board again, as in the wide layout, with the board at a little over half the width; the bars'
      own rules pass behind it, so the second set of rules is not needed */
   @container (max-width: 640px) { #hero { flex-wrap: nowrap; } #wires { display: none; } figure { width: 60.5cqw; margin-top: calc(60.5cqw * -0.0222); }
-    #marks { flex: 1 1 0; min-width: 0; max-width: none; margin-top: 0; } #below #panel { max-width: none; margin-top: 0.5rem; } #render { display: block; } }
+    #marks { flex: 1 1 0; min-width: 0; max-width: none; margin-top: 0; } #below #panel { max-width: none; margin-top: 0.5rem; }
+    /* the render peeks out from behind the footer: only its top half shows, and it always rests on the footer's top edge */
+    #below { align-self: stretch; display: flex; flex-direction: column; padding-bottom: 0; }
+    #render { display: block; margin-top: auto; padding-top: 2rem; aspect-ratio: 1800 / 640; object-fit: cover; object-position: top; } }
+  @media (max-width: 640px) { main { grid-template-rows: auto 1fr; align-content: stretch; } }      /* (main is the query container, so its own phone rule has to be a media query) */
   /* The panel's text is set on the bars' own grid. --u is one bar unit in px (set by fitBars); a bar is 284u from one to the next, and the
      text's line is a quarter of that, 71u, so every fourth baseline is a wordmark's baseline. Type sizes follow from the line: body at 2/3
      of it; the heading sized so its capitals are exactly one line tall. The margin is one line on the top and sides, and the first line of
