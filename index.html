@@ -31,6 +31,7 @@
   #foot > * { position: relative; z-index: 1; }
   #foot::before { content: ""; position: absolute; inset: 0; z-index: 0; background: url(readme-board.webp) right -5rem top 72% / 35rem auto no-repeat;      /* a fixed size, pinned to the footer's right edge (running 5rem past it) at every width; the footer crops it */
                   filter: grayscale(1) brightness(1.36) contrast(0.67) drop-shadow(0 0.4rem 1rem rgb(0 0 0 / 0.86)); opacity: 0.68; mix-blend-mode: soft-light; pointer-events: none; }
+  @media (max-width: 640px) { #foot::before { background-position: right -5rem top calc(72% - 1.875rem); } }      /* phones: the render sits 30px higher */
   /* over the render, under the text: the footer's grey at the top edge, fading out going down, so the boards emerge from the grey */
   #foot::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 42%; z-index: 0; background: linear-gradient(#1e1e1e, #1e1e1e00); pointer-events: none; }
   #foot > div { max-width: 50rem; margin: 0 auto; padding: 0 1rem; display: flex; flex-wrap: wrap; column-gap: 2rem; justify-content: space-between; }      /* three columns side by side at any width they fit (about 420px and up); below that they wrap, two and one */
