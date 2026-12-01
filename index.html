@@ -25,12 +25,12 @@
   /* the footer, set out as djr.com's is: a 64rem block of three equal columns (one column below 48rem), 0.75rem type on a 1.5rem line with
      0.025em tracking, light for the links and medium capitals for the headings; on the top bar's grey, links in Wikipedia's dark-mode blue */
   #foot { background: #1e1e1e; color: #fff; padding: 3rem 0; font: 300 0.825rem/1.35rem "Output Sans VF", "Output Sans", system-ui, sans-serif; letter-spacing: 0.01em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-  /* phones only: the footer is a window onto the three-quarter render of the boards, in greyscale, darkened and multiplied into the
-     footer's grey, behind the text and links */
+  /* the footer is a window onto the three-quarter render of the boards: greyscale, softened, and blended into the footer's grey with
+     soft-light, behind the text and links */
   #foot { position: relative; z-index: 0; overflow: hidden; }
   #foot > * { position: relative; z-index: 1; }
-  @media (max-width: 640px) { #foot::before { content: ""; position: absolute; inset: 0; z-index: 0; background: url(readme-board.webp) center / cover no-repeat;
-                                             filter: grayscale(1) brightness(0.75); mix-blend-mode: multiply; pointer-events: none; } }
+  #foot::before { content: ""; position: absolute; inset: 0; z-index: 0; background: url(readme-board.webp) 1% 54% / 53% auto no-repeat;
+                  filter: grayscale(1) brightness(1.35) contrast(0.67); opacity: 0.68; mix-blend-mode: soft-light; pointer-events: none; }
   #foot > div { max-width: 50rem; margin: 0 auto; padding: 0 1rem; display: flex; flex-wrap: wrap; column-gap: 2rem; justify-content: space-between; }      /* three columns side by side at any width they fit (about 420px and up); below that they wrap, two and one */
   #foot section { margin-bottom: 1.5rem; }
   @media (min-width: 52rem) { #foot > div { padding: 0; } }
