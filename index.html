@@ -15,6 +15,7 @@
   #bar a { color: #fff; text-decoration: none; }
   #bar a:hover, #bar a:focus-visible { opacity: 0.7; }
   #bar nav { display: flex; align-items: center; gap: 1.75rem; }
+  @media (max-width: 40rem) { #bar { padding: 0 1rem; font-size: 0.9rem; } #bar nav { gap: 0.9rem; } #bar #gh .stars { display: none; } }      /* phones: tighter, and no star count, so everything fits on one line */
   .gh { display: block; width: 1.2em; height: 1.2em; fill: currentColor; }
   #gh { display: flex; align-items: center; gap: 0.6rem; }
   /* the star count beside it: filled in from GitHub when the page loads; a dash until then, in a fixed width so nothing moves */
@@ -45,12 +46,12 @@
   /* narrow layout only: the same six grey rules, at the same spacing and the same height against the board as the wide layout's, run
      behind the board (the bars' own rules are further down, under it) */
   #wires { display: none; position: absolute; left: 50%; --w: var(--u, 0.38px); width: calc(1000 * var(--w)); margin-left: calc(-500 * var(--w)); height: calc(852 * var(--w));
-           top: calc(-1.25rem + min(96vw, 900px) * 0.31327 - 0.65rem - 426 * var(--w)); overflow: visible; fill: #353535; }
+           top: calc(min(96vw, 900px) * -0.0222 + min(96vw, 900px) * 0.31327 - 0.65rem - 426 * var(--w)); overflow: visible; fill: #353535; }
   #hero { position: relative; width: 96cqw; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
   #below { width: 96cqw; padding-bottom: 6vh; }
   #panel { max-width: min(34em, 96vw - 3em); margin: 0 auto; }
   @container (min-width: 1375px) { figure { width: 855px; margin-top: -0.625rem; } #marks { position: relative; top: -0.95rem; } }      /* beside the bars, the board is 5% smaller */
-  @container (max-width: 1374.9px) { #wires { display: block; } figure { margin-top: -1.25rem; } #below #panel { max-width: calc(min(96vw, 900px) * 0.7937 - 2 * var(--barpad, 0px) - 3em); margin: 1.25rem auto 0; } #marks { max-width: calc(min(96vw, 900px) * 0.7937); margin-top: 1.25rem; } }
+  @container (max-width: 1374.9px) { #wires { display: block; } figure { margin-top: calc(min(96vw, 900px) * -0.0222); } #below #panel { max-width: calc(min(96vw, 900px) * 0.7937 - 2 * var(--barpad, 0px) - 3em); margin: 1.25rem auto 0; } #marks { max-width: calc(min(96vw, 900px) * 0.7937); margin-top: 1.25rem; } }
   /* The panel's text is set on the bars' own grid. --u is one bar unit in px (set by fitBars); a bar is 284u from one to the next, and the
      text's line is a quarter of that, 71u, so every fourth baseline is a wordmark's baseline. Type sizes follow from the line: body at 2/3
      of it; the heading sized so its capitals are exactly one line tall. The margin is one line on the top and sides, and the first line of
