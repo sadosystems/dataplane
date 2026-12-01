@@ -106,6 +106,17 @@
     }
     p.fx = { life: 0.30 + 0.24 * w, bits };
   });
+  // A click on the board replays the animation, and throws a puff of the same stars out from under the pointer as it does.
+  let puff = null;
+  function poke(e) {
+    const box = cvFx.getBoundingClientRect(), x = (e.clientX - box.left) * L.w / box.width, y = (e.clientY - box.top) * L.h / box.height, bits = [], m = Math.random() < 0.5 ? 2 : 3;
+    for (let i = 0; i < m; i++) {
+      const a = (i + Math.random()) / m * 2 * Math.PI;
+      bits.push({ x, y, dx: Math.cos(a), dy: Math.sin(a) * 0.8 - 0.25, reach: 105 * (0.65 + 0.6 * Math.random()), size: 21 * (0.75 + 0.45 * Math.random()),
+                  spin: (Math.random() < 0.5 ? -1 : 1) * (5 + 6 * Math.random()), rot: Math.random() * 6.28, color: Math.floor(Math.random() * L.stars.colors) });
+    }
+    puff = { land: 0, fx: { life: 0.5, bits } };      // "lands" at time 0: the replay starts the clock again
+  }
   function burst(p, t) {
     const u = (t - p.land) / p.fx.life; if (u < 0 || u >= 1) return;
     const out = 1 - (1 - u) ** 3, S = L.stars, sheet = bmp.stars || img.stars;          // fast out of the contact point, then coasting
@@ -157,7 +168,7 @@
       if (ob !== gleamNow[3]) { cvGb.style.opacity = ob.toFixed(3); gleamNow[3] = ob; }
     }
     // fx: stars and dust from each landing, for as long as any are alive
-    const live = FX.on ? PARTS.filter(p => t >= p.land && t < p.land + p.fx.life) : [];
+    const live = FX.on ? [...PARTS, puff].filter(p => p && t >= p.land && t < p.land + p.fx.life) : [];
     if (live.length || fxLive) { wipe(fx); for (const p of live) burst(p, t); fxLive = live.length > 0; }
   }
 
@@ -183,6 +194,6 @@
     const fixed = new URLSearchParams(location.search).get("t");              // ?t=1.52 shows that instant as a still
     if (fixed !== null) { now = parseFloat(fixed); draw(now); return; }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { draw(END); } else play();
-    rig.addEventListener("click", play);
+    rig.addEventListener("click", e => { poke(e); play(); });
   });
 })();
