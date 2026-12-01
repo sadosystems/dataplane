@@ -177,9 +177,18 @@ const track = y => `M-30000 ${y + 12}h60000v6h-60000zM-30000 ${y + 266}h60000v6h
 document.querySelector("#wires path").setAttribute("d", [0, 1, 2].map(i => track(i * 284)).join(""));
 function fitBars() {
   const marks = document.getElementById("marks"), col = Math.min(innerWidth * 0.96, 900), u = col * 0.7937 / 1879;      // u: screen px per svg unit at full size
-  const svgs = [...marks.querySelectorAll("svg")], need = Math.max(...svgs.map(s => +s.querySelector("rect.space").getAttribute("x"))) + 14 + 60;      // the longest word plus a little grid
-  const W = Math.max(need, Math.round(marks.clientWidth / u));              // (narrower than that, the bars do scale down, as there is nothing left to give up)
-  svgs.forEach(s => { const sp = s.querySelector("rect.space"); s.setAttribute("viewBox", `0 0 ${W} 284`); sp.setAttribute("width", W - 12 - sp.getAttribute("x")); s.querySelector("path.bleedR").setAttribute("d", `M${W - 12} 12h260v6h-260zM${W - 12} 266h260v6h-260z`); });      // the colour bleed onto the grey rule follows the bar's right end
+  const svgs = [...marks.querySelectorAll("svg")], ends = svgs.map(s => +s.querySelector("rect.space").getAttribute("x") + 2);      // where each word's own box ends
+  const phone = getComputedStyle(document.getElementById("hero")).flexWrap === "nowrap";      // the phone layout (see the 640px container rule)
+  const need = Math.max(...ends) + 12 + (phone ? 0 : 60);                  // the longest word, plus (except on phones) a little grid
+  const W = phone ? need : Math.max(need, Math.round(marks.clientWidth / u));      // (narrower than that, the bars do scale down, as there is nothing left to give up)
+  svgs.forEach((s, i) => {
+    // On phones each bar is just its word: the grid of cells is dropped, so the three bars differ in length. Elsewhere all three run the
+    // full width, the words keep their size, and the space to their right fills with cells.
+    const w = phone ? ends[i] + 12 : W, sp = s.querySelector("rect.space");
+    s.setAttribute("viewBox", `0 0 ${w} 284`); s.style.width = (100 * w / W).toFixed(3) + "%"; s.style.marginLeft = phone ? "0" : "";
+    sp.setAttribute("width", Math.max(0, w - 12 - sp.getAttribute("x"))); s.querySelector("path.grid").style.display = phone ? "none" : "";
+    s.querySelector("path.bleedR").setAttribute("d", `M${w - 12} 12h260v6h-260zM${w - 12} 266h260v6h-260z`);      // the colour bleed onto the grey rule follows the bar's right end
+  });
   const below = document.documentElement; below.style.setProperty("--u", (marks.clientWidth / W).toFixed(4) + "px"); below.style.setProperty("--barpad", (12 * marks.clientWidth / W).toFixed(2) + "px");      // one bar unit on screen, and the bars' own outer margin, for the panel to set itself by
   gridRows();
 }
