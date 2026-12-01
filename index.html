@@ -80,6 +80,7 @@
   /* links in the body, after Wikipedia's dark mode: blue, purple once visited, underlined */
   #panel a { color: var(--link); text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.18em; }
   #panel a:visited { color: var(--visited); }
+  #panel p + h2 { margin-top: 1.15em; }      /* a later section: about three lines of text clear of the paragraph above */
   #panel p + p { margin-top: 0.804em; text-indent: 3ch; }      /* 0.804em: one line (1.5em) less the capital height trimmed off, so the lines keep an even beat across the break */
   #marks { flex: 1 1 420px; }
   #marks svg { display: block; height: auto; margin: 0 auto; overflow: visible; }
@@ -138,7 +139,11 @@
 <div id="below">
 <div id="panel"><div>
 <h2>What is dataplane?</h2>
+<p>Dataplane is basically an IDL. If you know what that means, you can <a href="#different">skip the next part</a>.</p>
+<h2 id="idl">Basically an IDL</h2>
+<p>An IDL, or inter&shy;face descrip&shy;tion lan&shy;guage, is a way to describe the shape of your data once, out&shy;side any one pro&shy;gram. A com&shy;piler reads that descrip&shy;tion and writes the code that packs the data into bytes and unpacks it again, so two pro&shy;grams writ&shy;ten by dif&shy;fer&shy;ent peo&shy;ple, in dif&shy;fer&shy;ent lan&shy;guages, agree on every bit. Pro&shy;to&shy;col Buf&shy;fers, Cap’n Proto and Flat&shy;Buffers are the well-known ones.</p>
 <p>Dataplane is a schema com&shy;piler for small binary mes&shy;sages. You describe your data in Python, giv&shy;ing every num&shy;ber its real range and every col&shy;lec&shy;tion a bound, and dataplane works out the tight&shy;est lay&shy;out on the wire. Noth&shy;ing is unbounded, so every mes&shy;sage has a max&shy;i&shy;mum size known at build time.</p>
+<h2 id="different">What’s different?</h2>
 <p>Most wire for&shy;mats spend bits on things you already know. A head&shy;ing is never more than 359; a throt&shy;tle sits between 0 and 1 in steps of 0.01; an alti&shy;tude moves in tens of metres. Tell dataplane those facts and it packs the head&shy;ing into nine bits and the throt&shy;tle into seven, then lays the whole mes&shy;sage out with no pad&shy;ding and noth&shy;ing left over. The <a href="#about">design notes</a> explain how that works, and why I skipped schema evo&shy;lu&shy;tion alto&shy;gether.</p>
 <p>There is no L in this IDL, dataplane does not come with a lan&shy;guage front&shy;end. Describe your data directly in python (or write your own front&shy;end!) When some&shy;thing is wrong, the errors point at the exact line, and you get all of them in one pass instead of one at a time. The <a href="#reference">ref&shy;er&shy;ence</a> cov&shy;ers every type, and the tuto&shy;rial takes you from an empty file to a work&shy;ing pack&shy;age in about ten min&shy;utes.</p>
 <p>Dataplane is young. Scalars and enums work today; structs, tagged unions and the Rust codec come next, and the <a href="#roadmap">roadmap</a> shows exactly what is done and what is not. It is open source, and help is wel&shy;come. If you sub&shy;mit a pull request that gets merged, <a href="https://github.com/sadosystems/dataplane/pulls">I will send you a sticker</a>.</p>
